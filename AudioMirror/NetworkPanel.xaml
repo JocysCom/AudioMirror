@@ -1,0 +1,215 @@
+<UserControl
+	x:Class="JocysCom.AudioMirror.NetworkPanel"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:JocysCom.AudioMirror">
+	<UserControl.Resources>
+		<!--
+			The place of a QR code. Until there is a code, its ground shows: grey as a button’s face, and faded as one while disabled.
+			The code covers it, black on white in every theme, as scanners need the contrast.
+		-->
+		<Style x:Key="QrCode" TargetType="UserControl">
+			<Setter Property="Width" Value="140" />
+			<Setter Property="Height" Value="140" />
+			<Setter Property="Margin" Value="4" />
+			<Setter Property="VerticalAlignment" Value="Top" />
+			<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+			<Style.Triggers>
+				<Trigger Property="IsEnabled" Value="False">
+					<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+	</UserControl.Resources>
+	<StackPanel>
+		<WrapPanel>
+			<TextBlock
+				x:Name="AddressLabel"
+				Margin="4"
+				VerticalAlignment="Center"
+				Text="Address" />
+			<ComboBox
+				x:Name="AddressBox"
+				MinWidth="120"
+				AutomationProperties.LabeledBy="{Binding ElementName=AddressLabel}"
+				SelectionChanged="AddressBox_SelectionChanged" />
+			<!-- How Windows treats the address’s network, and the way to let its devices in: shown while listening is on. -->
+			<TextBlock
+				x:Name="CategoryLabel"
+				Margin="12,4,4,4"
+				VerticalAlignment="Center"
+				Text="Network type" />
+			<ComboBox
+				x:Name="CategoryBox"
+				MinWidth="80"
+				AutomationProperties.LabeledBy="{Binding ElementName=CategoryLabel}"
+				SelectionChanged="CategoryBox_SelectionChanged" />
+			<Button
+				x:Name="AllowButton"
+				Click="AllowButton_Click"
+				Content="_Allow this network" />
+			<!-- In the same place, on a public network once it is allowed: the two never show together. -->
+			<Button
+				x:Name="DisallowButton"
+				Click="DisallowButton_Click"
+				Content="Stop _allowing this network" />
+		</WrapPanel>
+		<!--
+			Off, listening at an address, or why Audio Mirror does not listen and what to do about it: in the theme’s note box, on a
+			ground a little lighter than the page, with room kept for two lines whatever it says, so nothing below it moves as the
+			text changes. A single line sits in the middle of that room.
+		-->
+		<Border Background="{DynamicResource BackgroundHeader}" Style="{DynamicResource BorderDescriptionNormal}">
+			<Grid>
+				<TextBlock Text="&#xA;" Visibility="Hidden" />
+				<TextBlock x:Name="StateText" VerticalAlignment="Center" />
+			</Grid>
+		</Border>
+		<!--
+			The way in, each in a group that its check box turns on: the QR code with a one-time code, and with HTTPS the code for
+			installing this PC’s authority. Both groups stay in view, and are usable only while Audio Mirror listens. They stand
+			equally tall, and end 8 from the page’s edge, as the list above them does.
+		-->
+		<Grid Margin="0,0,4,0">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+			<GroupBox VerticalAlignment="Stretch" Style="{DynamicResource GroupBoxCheck}">
+				<GroupBox.Header>
+					<CheckBox
+						x:Name="ListenCheckBox"
+						Checked="CheckBox_Changed"
+						Content="Listen in _browsers"
+						Unchecked="CheckBox_Changed" />
+				</GroupBox.Header>
+				<DockPanel x:Name="JoinPanel">
+					<UserControl
+						x:Name="JoinCode"
+						AutomationProperties.Name="QR&#xA0;code to join"
+						DockPanel.Dock="Left"
+						Style="{StaticResource QrCode}">
+						<Image x:Name="JoinImage" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+					</UserControl>
+					<StackPanel>
+						<TextBlock
+							Margin="4"
+							Text="Scan this code with each device once, or open the address in a browser on this network and type the key."
+							TextWrapping="Wrap" />
+						<TextBox
+							x:Name="LinkBox"
+							AutomationProperties.Name="The page’s address"
+							IsReadOnly="True" />
+						<DockPanel>
+							<Button
+								x:Name="NewKeyButton"
+								Click="NewKeyButton_Click"
+								Content="_New key"
+								DockPanel.Dock="Right" />
+							<!-- Takes no focus, so the key box keeps the typing while Show swaps the dots for text; Alt+O still works. -->
+							<Button
+								x:Name="ShowKeyButton"
+								Click="ShowKeyButton_Click"
+								Content="Sh_ow"
+								DockPanel.Dock="Right"
+								Focusable="False" />
+							<!--
+								The key as dots, or as text after Show: either takes a password of the user’s own, used on Enter or on
+								leaving the box. The two share the place, and the shown one holds what is being typed. Letters keep the
+								case they are typed in: case counts in letters other than a to z.
+							-->
+							<Grid>
+								<PasswordBox
+									x:Name="KeyPasswordBox"
+									AutomationProperties.Name="Key"
+									FontFamily="Consolas"
+									KeyDown="KeyBox_KeyDown"
+									LostKeyboardFocus="KeyBox_LostKeyboardFocus"
+									PasswordChanged="KeyBox_Changed"
+									TextBlock.LineHeight="Auto" />
+								<TextBox
+									x:Name="KeyBox"
+									AutomationProperties.Name="Key"
+									FontFamily="Consolas"
+									KeyDown="KeyBox_KeyDown"
+									LostKeyboardFocus="KeyBox_LostKeyboardFocus"
+									TextBlock.LineHeight="Auto"
+									TextChanged="KeyBox_Changed"
+									Visibility="Collapsed" />
+							</Grid>
+						</DockPanel>
+						<!-- How hard the key in the box is to guess, from red to green, while it is typed too. -->
+						<DockPanel>
+							<TextBlock
+								x:Name="StrengthText"
+								Margin="4,0,4,0"
+								VerticalAlignment="Center"
+								DockPanel.Dock="Right" />
+							<ProgressBar
+								x:Name="StrengthBar"
+								Height="8"
+								Margin="4,0,4,0"
+								VerticalAlignment="Center"
+								AutomationProperties.Name="Key strength"
+								Maximum="1" />
+						</DockPanel>
+					</StackPanel>
+				</DockPanel>
+			</GroupBox>
+			<GroupBox
+				Grid.Column="1"
+				VerticalAlignment="Stretch"
+				Style="{DynamicResource GroupBoxCheck}">
+				<GroupBox.Header>
+					<CheckBox
+						x:Name="HttpsCheckBox"
+						Checked="CheckBox_Changed"
+						Content="Use _HTTPS"
+						Unchecked="CheckBox_Changed" />
+				</GroupBox.Header>
+				<DockPanel x:Name="AuthorityPanel">
+					<UserControl
+						x:Name="AuthorityCode"
+						AutomationProperties.Name="QR&#xA0;code to install the certificate"
+						DockPanel.Dock="Left"
+						Style="{StaticResource QrCode}">
+						<Image x:Name="AuthorityImage" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+					</UserControl>
+					<StackPanel>
+						<TextBlock
+							Margin="4"
+							Text="Before a device’s first visit over HTTPS: scan this code and install the certificate (see ‘Help’). The device should show this fingerprint, Windows this thumbprint:"
+							TextWrapping="Wrap" />
+						<TextBox
+							x:Name="AuthorityLinkBox"
+							AutomationProperties.Name="The certificate’s address"
+							IsReadOnly="True" />
+						<!-- Room for the two lines a fingerprint takes also while the box is empty, so nothing moves as HTTPS goes on or off. -->
+						<TextBox
+							x:Name="FingerprintBox"
+							AutomationProperties.Name="The certificate’s fingerprint"
+							FontFamily="Consolas"
+							MinHeight="{local:Em 2.5}"
+							IsReadOnly="True"
+							TextBlock.LineHeight="Auto"
+							TextWrapping="Wrap" />
+						<!-- Windows’ certificate window shows no SHA-256 fingerprint, only a SHA-1 thumbprint. -->
+						<DockPanel>
+							<TextBlock
+								Margin="4"
+								VerticalAlignment="Center"
+								Text="Windows" />
+							<TextBox
+								x:Name="ThumbprintBox"
+								AutomationProperties.Name="The certificate’s thumbprint"
+								FontFamily="Consolas"
+								IsReadOnly="True"
+								TextBlock.LineHeight="Auto"
+								TextWrapping="Wrap" />
+						</DockPanel>
+					</StackPanel>
+				</DockPanel>
+			</GroupBox>
+		</Grid>
+	</StackPanel>
+</UserControl>

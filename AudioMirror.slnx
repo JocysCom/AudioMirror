@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AudioMirror.Tests/AudioMirror.Tests.csproj" />
+  <Project Path="AudioMirror.WindowTests/AudioMirror.WindowTests.csproj" />
+  <Project Path="AudioMirror/AudioMirror.csproj" />
+</Solution>

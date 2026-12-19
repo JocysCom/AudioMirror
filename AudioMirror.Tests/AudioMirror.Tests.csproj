@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests of the buffer control in a simulation of two drifting device clocks, of the copying between simulated devices, of the
+       settings file, of the device list’s rows, of the listener server, its encryption and QR codes on this PC’s loopback address
+       only, of this PC’s playback devices, which are opened silently: the device tests play nothing, and of reading Windows’
+       network types and firewall rules, which they never change. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>JocysCom.AudioMirror.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.2" />
+    <!-- Reads the app’s QR codes back with an independent decoder. Tests only: the app ships without it. -->
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <ProjectReference Include="..\AudioMirror\AudioMirror.csproj" />
+  </ItemGroup>
+
+</Project>

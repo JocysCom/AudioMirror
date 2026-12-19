@@ -1,0 +1,197 @@
+https://www.jocys.com/AudioMirror
+
+--------------------
+
+<table style="width: 100%;">
+	<tbody>
+		<tr>
+			<th style="padding: 1px 0 0 12px;">Jocys.com Audio Mirror • 2026-12-01</th>
+			<th style="width: 1%; padding: 6px;"><a class="Button_Download" href="/Files/Software/JocysCom-AudioMirror.zip" style="width: 132px;">&nbsp;</a></th>
+		</tr>
+	</tbody>
+</table>
+
+<table style="margin-top: 16px; margin-bottom: -3px;">
+	<tbody>
+		<tr>
+			<td><img src="/Files/AudioMirror/JocysCom_AudioMirror_Icon.svg" style="width: 150px; height: 150px; margin-right: 15px;" /></td>
+			<td style="vertical-align: middle;">
+			<p>Audio Mirror plays the PC’s sound on several audio devices and network devices at once, in time with the video. If you have questions or something doesn’t work as expected, please write to <a href="mailto:vaidotas@jocys.com?subject=Jocys.com%20Audio%20Mirror">vaidotas@jocys.com</a>.</p>
+
+			<table>
+				<tbody>
+					<tr>
+						<td>
+						<ul style="padding-left: 16px; font-size: 12px;">
+							<li>Plays the PC’s sound on several audio devices at once.</li>
+							<li>Phones, tablets and computers can listen in a browser.</li>
+							<li>Synchronizes video and audio for all listeners.</li>
+							<li>Measures the lag of each device with a microphone.</li>
+							<li>Needs no drivers, account or internet. <span class="Css11">Digitally signed.</span></li>
+						</ul>
+						</td>
+						<td>
+						<ul style="padding-left: 40px; font-size: 12px;">
+							<li>Sets the delay in VLC, MPC-HC and MPV (SVP).</li>
+							<li>Encrypts network audio with X25519 and XSalsa20-Poly1305.</li>
+							<li>Supports HTTPS with its own certificate.</li>
+							<li>Lets devices in with a one-time QR code or a key.</li>
+							<li>No built-in ads. No in-app purchases. No data collection.</li>
+						</ul>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+--------------------
+
+<h1>HELP</h1>
+
+<p style="text-align: center;"><img src="/Files/AudioMirror/Images/JocysCom_AudioMirror_Diagram.svg" style="border-radius: 8px; width: 720px; height: 480px;" /></p>
+
+<h1>Intro</h1>
+
+<p>The <span class="Help_Tab">Devices</span> tab lists:</p>
+
+<p class="tab1">System devices: sound cards, speakers, USB and Bluetooth headphones.<br />
+Network devices: phones, tablets and other computers that listen in a browser.</p>
+
+<p><span class="Help_Button" style="background-color: #33cc66;">Source</span> – Windows’ default device for sound and calls. Audio Mirror sends its audio to <span class="Help_Button" style="background-color: #ffcc66;">Enabled</span> devices. Choosing a new <span class="Help_Button" style="background-color: #33cc66;">Source</span> makes the old one <span class="Help_Button" style="background-color: #ffcc66;">Enabled</span> or <span class="Help_Button">Disabled</span> (as the new <span class="Help_Button" style="background-color: #33cc66;">Source</span> was). When Audio Mirror closes, Windows gets its default devices back (see the <span class="Help_Tab">Options</span> tab).<br />
+<span class="Help_Button" style="background-color: #33cc66;">Source (∅)</span> – a device that nobody listens to. Its lag is ignored, and <span class="Help_Button">CONFIGURE</span> does not switch to another (the slowest) device as <span class="Help_Button" style="background-color: #33cc66;">Source</span>.<br />
+<span class="Help_Button" style="background-color: #ffcc66;">Enabled</span> – receives the <span class="Help_Button" style="background-color: #33cc66;">Source</span>’s audio.<br />
+<span class="Help_Button">Disabled</span> – does not receive audio.</p>
+
+<h1>System Devices</h1>
+
+<table>
+	<tbody>
+		<tr>
+			<td><a href="https://sabrent.com/products/au-mmsa" target="_blank" title="Sabrent AU-MMSA USB Sound Adapter"><img src="/Files/AudioMirror/Images/Sabrent_AU-MMSA.jpg" style="border-radius: 4px; width: 110px; height: 110px; margin: 0px 16px 0px 4px;" /></a></td>
+			<td style="vertical-align: middle;">
+			<p style="margin-top: 0px;">Set one device as <span class="Help_Button" style="background-color: #33cc66;">Source</span> and the others as <span class="Help_Button" style="background-color: #ffcc66;">Enabled</span>: they all play the same sound.</p>
+
+			<p>The volume of the <span class="Help_Button" style="background-color: #33cc66;">Source</span> can change the volume of <span class="Help_Button" style="background-color: #ffcc66;">Enabled</span> devices.<br />
+			To avoid this, use a separate audio adapter, such as <a href="https://sabrent.com/products/au-mmsa" target="_blank"><img src="/Files/Flags/16x16/flag_usa.png" style="height: 16px; width: 16px; object-fit: cover; object-position: 0 -1px;" title="USA" /> Sabrent AU-MMSA</a>, as <span class="Help_Button" style="background-color: #33cc66;">Source (∅)</span>.</p>
+
+			<p style="margin-bottom: 0px;">Two audio adapters in one USB hub may not work together: plug them into different hubs, or use a Multi-TT hub.</p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+<h1>Audio Quality</h1>
+
+<p>Audio Mirror sends uncompressed sound:<br />
+Hz – devices get the <span class="Help_Button" style="background-color: #33cc66;">Source</span>’s, set in Windows’ sound settings. 48000&nbsp;Hz is usual for video.<br />
+Bits – each system device uses its own, so a 16-bit <span class="Help_Button" style="background-color: #33cc66;">Source</span> does not limit it. Network devices get 16-bit stereo.</p>
+
+<h1>Limits</h1>
+
+<p>Audio Mirror is made for a home cinema, not for large events. In theory (not tested), these can play at once:</p>
+
+<p class="tab1">System devices: about 20 USB audio adapters (wired or Bluetooth), and one or two headphones on the PC’s built-in Bluetooth.<br />
+Network devices: about 10–20 on one home Wi-Fi router, half as many if the PC uses Wi-Fi too. Each takes about 1.7&nbsp;Mbit/s. The app itself allows about 60.</p>
+
+<h1>Lag Settings</h1>
+
+<p>Measure the lag of the <span class="Help_Button" style="background-color: #33cc66;">Source</span> and of each <span class="Help_Button" style="background-color: #ffcc66;">Enabled</span> device with the <span class="Help_Button">stopwatch</span> button in its ‘Lag (ms)’ cell, or type a lag you know. If Windows blocks the microphone, the Lag window shows the <span class="Help_Button">Microphone settings</span> button, which opens ‘Settings’ → ‘Privacy &amp; security’ → ‘Microphone’. Check that these options are enabled:</p>
+
+<p class="tab1">Microphone access: ON.<br />
+Let apps access your microphone: ON.<br />
+Jocys.com Audio Mirror: ON (in older Windows versions: ‘Let desktop apps access your microphone’).</p>
+
+<p style="text-align: center;"><img alt="" src="/Files/AudioMirror/Screenshots/JocysCom_AudioMirror_Measure.png" style="width: 940px; height: 486px;" /></p>
+
+<p><span class="Help_Button">CONFIGURE</span> synchronizes video and audio for everyone: it sets the delays in the app and in the media players. The <span class="Help_Button">VLC</span>, <span class="Help_Button">MPC-HC</span> and <span class="Help_Button">MPV (SVP)</span> buttons set one player each (players must be closed). The box after each button shows that player’s delay: −725 starts the sound 725&nbsp;ms before the picture; 0 is the default.</p>
+
+<p class="tab1"><span class="Help_Button" style="background-color: #33cc66;">Green</span> – every playing device is in sync.<br />
+<span class="Help_Button" style="background-color: #ffcc66;">Yellow</span> – in sync too, but the delay is longer than needed.<br />
+<span class="Help_Button" style="background-color: #ff6666;">Red</span> – a playing device is out of sync (people would notice) or not measured.<br />
+<span class="Help_Button">Empty</span> – the player was not found.</p>
+
+<p><span class="Help_CheckBox"><img src="/Files/Icons/Icon_CheckBox_Checked_16x16.png" style="width: 16px; height: 16px;" /></span> ‘Auto configure’ does this without a click on <span class="Help_Button">CONFIGURE</span>, whenever you save a lag, or a device with a lag connects and is out of sync.</p>
+
+<p class="tab1"><span class="Help_DropDown">based on the largest lag <img alt="" src="/Files/Website_x360ce/Icons/Triangle_16x16_Down.png" style="width: 16px; height: 16px;" /></span> – sets the shortest possible player delay to sync devices. If a device with a larger lag connects, the delay needs to be longer, and a player must be closed to change it. If no device is set as <span class="Help_Button" style="background-color: #33cc66;">Source (∅)</span>, ‘Auto configure’ or <span class="Help_Button">CONFIGURE</span> sets the system device with the largest lag as <span class="Help_Button" style="background-color: #33cc66;">Source</span>.<br />
+<span class="Help_DropDown">based on a fixed delay <img alt="" src="/Files/Website_x360ce/Icons/Triangle_16x16_Down.png" style="width: 16px; height: 16px;" /></span> – you can set your own player delay. With a long one, such as −1500, devices with a lower lag can join and be synced without closing the player to set a new delay (while everyone is watching).</p>
+
+<p>The ‘Sync (ms)’ column shows how long after the picture each device is heard.</p>
+
+<p>Nothing can delay the <span class="Help_Button" style="background-color: #33cc66;">Source</span>. If you want to listen to the <span class="Help_Button" style="background-color: #33cc66;">Source</span>, make the <strong>slowest</strong> device the <span class="Help_Button" style="background-color: #33cc66;">Source</span>.</p>
+
+<h1>Network Devices – listen in a browser</h1>
+
+<h2>HTTP</h2>
+
+<ol>
+	<li>Enable ‘Listen in browsers’. If Windows treats your home network as public, set ‘Network type’ to ‘Private’. On another network you trust, press <span class="Help_Button">Allow this network</span>. Windows asks for permission once. Later, <span class="Help_Button">Stop allowing this network</span> shuts its devices out again.</li>
+	<li>Connect the phone, tablet or computer to the same network as the PC that runs Audio Mirror. Scan the QR code with its camera, or open the address in a browser and type the key. Then tap <span class="Help_Button">Listen</span>. Next time, open the page and tap <span class="Help_Button">Listen</span>.</li>
+	<li>Use wired or wireless headphones connected to that device. The page keeps the screen on while it is in front. With the screen off or another app in front, Android keeps playing; an iPhone may stop.</li>
+	<li>Measure the device’s lag with the <span class="Help_Button">stopwatch</span> button in its row, holding its headphones to the microphone of the PC that runs Audio Mirror.</li>
+</ol>
+
+<p>If a device cannot open the page: guest and public Wi-Fi networks often keep devices apart, and an antivirus with its own firewall must allow Audio Mirror too.</p>
+
+<p>Devices that are not connected are greyed out. <span class="Help_Button">Forget</span> in a device’s row shuts out that device. <span class="Help_Button">New key</span>, or a key you type yourself, shuts out every device. To connect again, a device needs the QR code or the key.</p>
+
+<h2>HTTP<span class="Css11">S</span></h2>
+
+<h3>How to install the certificate</h3>
+
+<p>Enable ‘Use HTTPS’. Each device must install the certificate of the PC that runs Audio Mirror, ‘JocysComAudioMirror.crt’, once. On the device, scan the second QR code or open its address. Then:</p>
+
+<p class="Css03"><strong>Android:</strong> ‘Settings’ → ‘Security &amp; privacy’ → ‘More security &amp; privacy’ → ‘Encryption &amp; credentials’ → ‘Install a certificate’ → ‘CA certificate’ → choose the downloaded file. If it asks about ‘Credential use’, choose ‘VPN and apps’: browsers do not use ‘Wi-Fi’ certificates.</p>
+
+<p class="Css03"><strong>iPhone:</strong> ‘Settings’ → ‘Profile Downloaded’ → <span class="Help_Button">Install</span>. Then ‘Settings’ → ‘General’ → ‘About’ → ‘Certificate Trust Settings’ → turn the certificate on.</p>
+
+<p class="Css03"><strong>Windows:</strong> open the downloaded file → <span class="Help_Button">Install Certificate</span> → ‘Current User’ → ‘Place all certificates in the following store’ → <span class="Help_Button">Browse</span> → ‘Trusted Root Certification Authorities’ → <span class="Help_Button">Finish</span> → compare the thumbprint in the ‘Security Warning’ → <span class="Help_Button">Yes</span>. Windows shows this thumbprint instead of a fingerprint; the certificate’s <span class="Help_Tab">Details</span> tab shows it too.</p>
+
+<p>Menu names differ between system versions and device makers: on Android, searching ‘Settings’ for ‘certificate’ finds them. The fingerprint or thumbprint that the device shows must match the one on the <span class="Help_Tab">Devices</span> tab. Then scan the first QR code to open the audio streaming web page.</p>
+
+<h3>How to see the certificate’s fingerprint or remove it</h3>
+
+<p>The certificate is named ‘Jocys.com Audio Mirror on &lt;computer name&gt;’.</p>
+
+<p class="Css03"><strong>Android:</strong> ‘Settings’ → ‘Security &amp; privacy’ → ‘More security &amp; privacy’ → ‘Encryption &amp; credentials’ → ‘Trusted credentials’ → ‘User’ → tap the certificate; <span class="Help_Button">Remove</span> is at the bottom. ‘User credentials’ lists it too, with less detail; one installed for ‘Wi-Fi’ is only there.</p>
+
+<p class="Css03"><strong>iPhone:</strong> ‘Settings’ → ‘General’ → ‘VPN &amp; Device Management’ → tap its profile: ‘More Details’ shows the fingerprint; <span class="Help_Button">Remove Profile</span> removes it.</p>
+
+<p class="Css03"><strong>Windows:</strong> type ‘Manage user certificates’ in the taskbar’s search box and open it → ‘Trusted Root Certification Authorities’ → ‘Certificates’ → open ‘Jocys.com Audio Mirror on …’ to see its thumbprint on the <span class="Help_Tab">Details</span> tab, or delete it.</p>
+
+<h1>How safe is it?</h1>
+
+<ul>
+	<li>Only devices that you let in can listen, and only on the local network.</li>
+	<li>A QR code lets in one device and works for ten minutes at most. It holds no password.</li>
+	<li>Each device then uses a key of its own, which never leaves the device. No key or code crosses the network.</li>
+	<li>Five wrong tries in a minute shut a device out for five minutes. After 20 wrong keys in an hour, only the QR code lets new devices in for the next hour.</li>
+	<li>The sound is always encrypted, even without HTTPS:
+	<ul>
+		<li>X25519 makes new keys for every connection.</li>
+		<li>XSalsa20-Poly1305 encrypts the sound. Someone recording the Wi-Fi hears nothing.</li>
+	</ul>
+	</li>
+	<li>HTTPS (TLS) also protects the page from someone who changes the network’s traffic: use it on any network you do not fully trust.</li>
+	<li>A key you type yourself is only as safe as it is hard to guess: avoid words, names and years, and passwords you use elsewhere.</li>
+	<li>On a public network, devices can connect only after you allow it, and only to Audio Mirror’s port.</li>
+	<li>Turn off ‘Listen in browsers’ when nobody needs it.</li>
+</ul>
+
+<h1>Bluetooth absolute volume on the <span class="Help_Tab">Options</span> tab</h1>
+
+<p><span class="Help_CheckBox"><img src="/Files/Icons/Icon_CheckBox_Checked_16x16.png" style="width: 16px; height: 16px;" /></span> ‘Turn off Bluetooth absolute volume on this PC’ (requires a computer restart).</p>
+
+<p>Absolute volume ON (default) – the PC or phone sets the volume inside the headphones. Some earbuds can go silent when the volume changes.</p>
+
+<p>Absolute volume OFF – the PC or phone changes the sound itself. Set the volume on the headphones and on the PC or phone separately.</p>
+
+<h3>Without Audio Mirror</h3>
+
+<p><strong>Windows:</strong> open ‘Terminal’ as administrator, run this command, then restart the PC (0 instead of 1 turns it on again):</p>
+
+<p class="Css03"><code class="black">reg add HKLM\SYSTEM\CurrentControlSet\Control\Bluetooth\Audio\AVRCP\CT /v DisableAbsoluteVolume /t REG_DWORD /d 1 /f</code></p>
+
+<p><strong>Android:</strong> ‘Settings’ → ‘About phone’ → tap ‘Build number’ seven times. Then ‘Settings’ → ‘System’ → ‘Developer options’ → turn on ‘Disable absolute volume’, and reconnect the headphones. If nothing changes, restart the phone. Menu names differ between phones: search the settings for ‘absolute volume’.</p>

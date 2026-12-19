@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Jocys.com Audio Mirror</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+	/* One column in the middle of the screen: the title, the texts, the key field and the buttons, as wide as the Listen button. */
+	body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 360px; margin: 0 auto; padding: 24px; background: #f4f4f4; color: #222; }
+	h1 { font-size: 1.4em; margin: 0 0 16px; }
+	/*
+		The title, the short note under the key field and the status lines under the buttons sit in the middle, as the buttons do,
+		in lines as even as the browser can make them: a short last line would stand out in the middle.
+	*/
+	h1, .note, #state, #details, #device { text-align: center; text-wrap: balance; }
+	/* No word left alone on a paragraph’s last line, where the browser can avoid it. */
+	p { text-wrap: pretty; }
+	/* The key field and the buttons fill the column. */
+	button, .field { width: 100%; box-sizing: border-box; }
+	button { font-size: 1.3em; padding: 16px 32px; border: none; border-radius: 8px; background: #2e7d4f; color: #fff; }
+	button.stop { background: #a33; }
+	/* A lower, grey button in the middle of the column, for what is done less often: “Type another key”, “Cancel”. */
+	button.small { display: block; width: auto; margin: 0 auto; padding: 8px 20px; font-size: 1em; background: #ddd; color: #222; }
+	/* Keeps the screen on while listening: out of sight, but playing. */
+	video.awake { position: fixed; left: -10px; top: -10px; width: 1px; height: 1px; pointer-events: none; }
+	.field { position: relative; }
+	/*
+		Room on the right for the eye, which sits inside the field. The key shows as typed, small letters too. A 1-pixel edge,
+		rounded as the buttons are; with the focus it turns the buttons’ green instead of taking the browser’s thicker ring.
+	*/
+	input { display: block; width: 100%; box-sizing: border-box; font-size: 1.2em; padding: 8px 48px 8px 8px; letter-spacing: 1px; border: 1px solid #767676; border-radius: 8px; }
+	input:focus { outline: none; border-color: #2e7d4f; }
+	/* Edge’s own reveal button would sit beside the eye. */
+	input::-ms-reveal, input::-ms-clear { display: none; }
+	button.eye { position: absolute; top: 0; right: 0; width: 48px; height: 100%; padding: 0; background: none; color: inherit; opacity: 0.7; display: flex; align-items: center; justify-content: center; }
+	#state { margin: 16px 0 4px; min-height: 2.5em; }
+	#details, #hint, .note { font-size: 0.9em; opacity: 0.75; }
+	#device { font-size: 0.9em; opacity: 0.5; }
+	/* Out of sight whatever the element’s own style shows it as: the small button is a block. */
+	.hidden { display: none !important; }
+</style>
+<!--
+	The dark look, on a device set to dark. Audio Mirror sends the page with this media changed when its theme is set to Dark
+	or Light (ListenerServer.Page), so the look is then the same on every device.
+-->
+<style media="(prefers-color-scheme: dark)">
+	html { color-scheme: dark; }
+	body { background: #1e1e1e; color: #eee; }
+	input { background: #2b2b2b; color: #eee; border-color: #666; }
+	button.small { background: #444; color: #eee; }
+</style>
+</head>
+<body>
+<h1>Audio Mirror</h1>
+<div id="keyForm" class="hidden">
+	<p>Scan the QR&nbsp;code on the ‘Devices’ tab of the Audio Mirror PC app with the camera, or type the key shown there:</p>
+	<!-- A password field: shown as dots, left out of the keyboard’s learned words and the browser’s form history. -->
+	<p class="field">
+		<input id="keyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Key">
+		<button id="eyeButton" class="eye" type="button" aria-label="Show the key" aria-pressed="false" title="Show the key">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M2 12c2.5-4.5 6-7 10-7s7.5 2.5 10 7c-2.5 4.5-6 7-10 7s-7.5-2.5-10-7z" />
+				<circle cx="12" cy="12" r="3" />
+				<path id="eyeSlash" class="hidden" d="M4 4l16 16" />
+			</svg>
+		</button>
+	</p>
+	<p class="note">Needed once: the PC then knows this device.</p>
+	<p><button id="keyButton" type="button">Listen with this key</button></p>
+</div>
+<!-- Hidden while the key form is open: one button listens at a time. -->
+<p id="listenRow"><button id="listenButton" type="button">Listen</button></p>
+<p><button id="changeKeyButton" class="small hidden" type="button">Type another key</button></p>
+<p id="state"></p>
+<p id="details"></p>
+<p id="hint">While you listen, this page keeps the screen on. With the screen off or another app in front, Android plays on, as it does for a music player; an iPhone may stop the sound.</p>
+<!-- This device’s name in the list on the PC, which the PC fills in. -->
+<p id="device">{device}</p>
+<!-- Twenty seconds of black and silence, looped: browsers keep the screen on for a playing video with sound. -->
+<video id="awakeVideo" class="awake" loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<script src="nacl-fast.min.js"></script>
+<script src="link.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

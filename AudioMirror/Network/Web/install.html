@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+	The page a listener gets over plain HTTP while the PC uses HTTPS: how to install the authority, and nothing else. The file comes
+	over plain HTTP, so the device’s own display of its fingerprint, checked against the PC’s, is what proves it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Jocys.com Audio Mirror</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+	/* The name of a button or a tab looks like it; any other name on a screen stands in quotes. */
+	.button, .tab { background: #dedede; border-radius: 4px; padding: 1px 4px; white-space: nowrap; }
+	.tab { background: #fff; border: 1px solid #ccc; border-bottom: 0; border-radius: 4px 4px 0 0; }
+</style>
+</head>
+<body style="font-family:sans-serif;margin:24px">
+<h1>Audio Mirror</h1>
+<p>This PC sends its sound over HTTPS. Install its certificate on this device once:</p>
+<p><a href="/JocysComAudioMirror.crt">Download the certificate</a></p>
+<p><strong>Android:</strong> ‘Settings’ → ‘Security &amp; privacy’ → ‘More security &amp; privacy’ → ‘Encryption &amp;
+credentials’ → ‘Install a certificate’ → ‘CA certificate’ → choose the downloaded file. If it asks about ‘Credential use’, choose
+‘VPN and apps’: browsers do not use ‘Wi-Fi’ certificates.</p>
+<p><strong>iPhone:</strong> ‘Settings’ → ‘Profile Downloaded’ → <span class="button">Install</span>. Then ‘Settings’ → ‘General’ →
+‘About’ → ‘Certificate Trust Settings’ → turn the certificate on.</p>
+<p><strong>Windows:</strong> open the downloaded file → <span class="button">Install Certificate</span> → ‘Current User’ →
+‘Place all certificates in the following store’ → <span class="button">Browse</span> → ‘Trusted Root Certification Authorities’ →
+<span class="button">Finish</span> → compare the thumbprint in the ‘Security Warning’ → <span class="button">Yes</span>.</p>
+<p>Menu names differ between system versions and device makers: on Android, searching ‘Settings’ for ‘certificate’ finds them.</p>
+<p>Before you trust it, check that the SHA-256 fingerprint this device shows for it is the one on the PC’s
+<span class="tab">Devices</span> tab, and install it only on a network you trust. Windows shows the SHA-1 thumbprint instead, in
+its ‘Security Warning’ and on the certificate’s <span class="tab">Details</span> tab: the PC’s <span class="tab">Devices</span>
+tab shows it too.</p>
+<p>Then scan the QR&nbsp;code in Audio Mirror again.</p>
+</body>
+</html>

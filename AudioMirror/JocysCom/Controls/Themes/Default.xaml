@@ -1,0 +1,3057 @@
+﻿<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+	<!--
+		CHANGE NOTES, newest first, for programs that use this theme or hold a copy of it.
+		A program fails or looks different after taking a newer theme: look here for the name or the control, then change the program.
+		You change the theme so that a program could fail or look different: add a note with what changed and why, how it shows and what to do.
+		Default_DarkTheme.xaml (dark colours) and Default.Forms.cs (Windows Forms) have notes of their own. Take the files of the theme together.
+
+		2026-12-19
+
+		Window_Default: text is sharper. Each letter now stands on whole pixels (TextFormattingMode Display), as Windows Forms draws it; WPF’s own
+		way (Ideal) puts letters between pixels, which blurs them. Text gets about 1 % narrower. Only a window that names this style takes it.
+		* Text that is scaled, turned or animated looks worse that way: set TextOptions.TextFormattingMode="Ideal" on it. IconTextStyle and
+		  RichTextBox_Default do.
+		* Lines of text stay 16 high, the new LineHeight: they would be 15 now, and text in a control would stand a pixel lower than the text
+		  beside it. Larger text keeps its own height. On text of another font, or smaller than the window’s, and on a text box with MaxLines,
+		  which would cut its last line, set TextBlock.LineHeight="Auto". A program that shows all its text at another size puts a LineHeight of
+		  its own, an even number, into its resources.
+		* ClassLibrary’s message box (MessageBoxWindow) names it now. Its buttons stand on the page colour, below the white part with the message, as
+		  in Windows’ own message box. A program that gives the box the dark colours gets all of it dark: its page stayed white before.
+
+		Rounded corners are sharper, as Windows Forms draws them. A face is now one shape, and its line, where one shows, another Border over it;
+		a Border that has both draws two shapes, and the page shone through where their smoothed edges meet. Only corner pixels change.
+		* Code, a trigger or a test that finds a part of a template by its name: the line keeps its name (ButtonBorder, DropDownControlBorder,
+		  TiBorder, checkBoxBorder, radioButtonBorder); the face, with its colour and opacity, is now ButtonFace, DropDownControlFace, TiFace,
+		  checkBoxFace or radioButtonFace. ButtonContent is gone: ButtonBorder holds the content.
+		* The style DropDownControlBorder has no face any more: that is the new DropDownControlFace. No known program uses it.
+		* A style for Border in a control’s own Resources now reaches both Borders. Known programs set only the corner there, which suits both.
+		* A program’s own template with a rounded Border that has a Background and a BorderBrush: make it two Borders in the same way.
+
+		Drop-down lists and menus: their text is drawn with ClearType, which WPF leaves out in see-through windows such as theirs. A program’s own
+		template of one needs the same: the panel in DropDownPopupBorder and, inside its part that scrolls, the items in DropDownItemsBorder.
+
+		Context menus and tooltips: they take nothing from the window they belong to, so they have Display and LineHeight of their own, in every
+		program. For that, every tooltip takes the new ToolTip_Default, which keeps the Windows look otherwise.
+
+		New, to use instead of a program’s own value: ColorInactive, the grey of a state that is off or not set up, beside ColorRecord (red),
+		ColorOver (yellow), ColorActive (green) and ColorNormal (blue). Each theme has its own.
+
+		ThemeHelper: where Windows has no setting for light or dark apps, as older versions have none, a program that follows Windows opens
+		light, as Windows itself is. It opened dark, unlike a Windows Forms program with FormsTheme. Nothing to do.
+
+		2026-12-13
+
+		Removed names; no known program used them. Through StaticResource, a removed name stops a window from opening (“Cannot find
+		resource named …”); through DynamicResource, only its look is lost.
+		* BackgroundTransparent: write Transparent.
+		* ForegroundUnavailable: use ForegroundGray.
+		* Grid_Default and Container: take the Style off, as they set nothing.
+		* MenuItem_First and Menu_Default3: take the Style off, as every menu has the theme’s look now. Menu_Default shows a menu as one drop-down button.
+		* _TabIndexConverter: the tabs no longer need it. A program that has TabIndexConverter.cs only for the theme can drop the file.
+
+		RichTextBox: a plain one no longer takes RichTextBox_Default, because that style makes it read-only, small and frameless, which is wrong
+		for one to type in. It now has the Windows look: a white box, in the dark theme too. One that shows help or other text to read needs
+		Style="{StaticResource RichTextBox_Default}"; one to type in needs the colours BackgroundWhite and ForegroundBlack.
+
+		Slider: no fixed width any more (it was 200), so that it fills its place. Where its place gives it no width, as in a horizontal StackPanel,
+		it shrinks to its thumb: set its Width. A vertical slider fills the height of its place.
+
+		Height: a button, text box, password box, drop-down or menu item is at least StandardHeight (24) tall, so that controls in a row line up.
+		A smaller button with the theme’s style, such as an arrow of a number box, is stretched: set MinHeight="0" on it.
+
+		Menu, ContextMenu, Expander and ScrollViewer: they take the theme by themselves now, because they kept the light Windows look in the dark
+		theme. A program’s own styles for them still win, but can usually go. Style="{x:Null}" keeps the Windows look on one.
+
+		Text box: its edge is BorderCheck (it was BorderField), as a check box’s. In the dark theme that is the box’s own colour, so no line shows
+		until the mouse or the focus is on the box. On the rows of a list the whole box would vanish: use TextBoxNumberCell there, or set
+		BorderBrush to BackgroundDark.
+
+		Drop-down: the chosen item is drawn with the ItemTemplate and ItemStringFormat, as in the list. Before, only the list used them.
+
+		Only the look, nothing to do: a line round the default button while the focus is not on a button; a line along the top of a status bar; a
+		grid’s text in line with its header’s text; a disabled progress bar faded; a disabled check box or radio button faded to half, not to a
+		quarter; ForegroundOutput in the light theme #005FB8, not #0000FF.
+
+		New, to use instead of a program’s own values: StandardHeight, IconSize, CornerRadius_Default and DisabledOpacity; TextBoxNumber, and
+		TextBoxNumberCell in a list; GroupBoxCheck, a group whose check box turns its content on and off. Window_Default now gives a window the
+		page and text colours too: name it on each window.
+	-->
+
+	<!--
+		DynamicResource vs StaticResource: StaticResource could cause controls to be garbage collected.
+		Use DynamicResource, except for some properties like BasedOn or Converter.
+	-->
+	<!--  Sizes, the same as FormsTheme's StandardHeight and CornerRadius in Default.Forms.cs, which draws Windows Forms controls to look the same  -->
+	<!--  The height of a control with a line of text: six steps of the 4-pixel grid  -->
+	<sys:Double x:Key="StandardHeight">24</sys:Double>
+	<!--  The height of a line of text, an even number, so that text in the middle of a control is level with the text beside it. Larger text keeps its own height  -->
+	<sys:Double x:Key="LineHeight">16</sys:Double>
+	<!--  The rounding of a control's corners, in each shape it takes: all four corners; a tab's two away from its page; a tab page's three, square where its first tab joins it  -->
+	<sys:Double x:Key="CornerRadius">4</sys:Double>
+	<CornerRadius
+		x:Key="CornerRadius_Default"
+		BottomLeft="{StaticResource CornerRadius}"
+		BottomRight="{StaticResource CornerRadius}"
+		TopLeft="{StaticResource CornerRadius}"
+		TopRight="{StaticResource CornerRadius}" />
+	<CornerRadius
+		x:Key="CornerRadius_TabTop"
+		TopLeft="{StaticResource CornerRadius}"
+		TopRight="{StaticResource CornerRadius}" />
+	<CornerRadius
+		x:Key="CornerRadius_TabBottom"
+		BottomLeft="{StaticResource CornerRadius}"
+		BottomRight="{StaticResource CornerRadius}" />
+	<CornerRadius
+		x:Key="CornerRadius_TabPageTop"
+		BottomLeft="{StaticResource CornerRadius}"
+		BottomRight="{StaticResource CornerRadius}"
+		TopRight="{StaticResource CornerRadius}" />
+	<CornerRadius
+		x:Key="CornerRadius_TabPageBottom"
+		BottomRight="{StaticResource CornerRadius}"
+		TopLeft="{StaticResource CornerRadius}"
+		TopRight="{StaticResource CornerRadius}" />
+	<!--  The size of an icon beside a line of text, as tall as the text  -->
+	<sys:Double x:Key="IconSize">16</sys:Double>
+	<!--  Disabled, a control’s face, its pictures and a check box’s or radio button’s box are drawn at half strength: a tick or dot then takes the colour of every disabled text, which is the text at half strength over the page  -->
+	<sys:Double x:Key="DisabledOpacity">0.5</sys:Double>
+	<!--  The tick of a ticked check box or menu item, 8 wide  -->
+	<Geometry x:Key="TickGeometry">F1M8,0.9812L3.768,7.2969 3.6264,7.2969 0,4.165 1.0239,2.8244 3.4125,4.8829 6.6834,0 8,0.9812z</Geometry>
+	<!--  Colors  -->
+
+	<SolidColorBrush x:Key="BackgroundWhite" Color="#ffffff" />
+	<SolidColorBrush x:Key="BackgroundLight" Color="#f0f0f0" />
+	<SolidColorBrush x:Key="BackgroundDark" Color="#dedede" />
+	<SolidColorBrush x:Key="BackgroundDarkSelected" Color="#c2e7ff" />
+	<SolidColorBrush x:Key="BackgroundDarkPressed" Color="#c2ffe7" />
+	<SolidColorBrush x:Key="BackgroundTabSelected" Color="#ffffff" />
+	<SolidColorBrush x:Key="BackgroundHeader" Color="#ffffff" />
+
+	<SolidColorBrush x:Key="BackgroundWarning" Color="#ffe0e0" />
+	<SolidColorBrush x:Key="BackgroundHelp" Color="#ffffe1" />
+	<SolidColorBrush x:Key="BorderDark" Color="#cccccc" />
+	<SolidColorBrush x:Key="BorderGray" Color="#acacac" />
+	<SolidColorBrush x:Key="BorderField" Color="#dedede" />
+	<SolidColorBrush x:Key="BorderCheck" Color="#dedede" />
+	<SolidColorBrush x:Key="BorderShadow" Color="#cccccc" />
+	<SolidColorBrush x:Key="BorderHighlight" Color="#ffffff" />
+	<!--<SolidColorBrush x:Key="BorderDarkSelected" Color="#a4d8fa" />-->
+
+	<SolidColorBrush x:Key="ForegroundBlack" Color="#000000" />
+	<SolidColorBrush x:Key="ForegroundWarning" Color="#800000" />
+	<SolidColorBrush x:Key="ForegroundCaution" Color="#9F4F00" />
+	<SolidColorBrush x:Key="ForegroundInformation" Color="#005FB8" />
+	<SolidColorBrush x:Key="ForegroundGray" Color="#5a5a5a" />
+	<SolidColorBrush x:Key="ForegroundDisabled" Color="#787878" />
+	<SolidColorBrush x:Key="ForegroundSuccess" Color="#006400" />
+	<SolidColorBrush x:Key="ForegroundLink" Color="#0000ff" />
+	<SolidColorBrush x:Key="ForegroundActive" Color="#006400" />
+	<SolidColorBrush x:Key="ForegroundOutput" Color="#005FB8" />
+	<SolidColorBrush x:Key="ForegroundCode" Color="#006400" />
+	<SolidColorBrush x:Key="ForegroundCommand" Color="#005FB8" />
+	<SolidColorBrush x:Key="ForegroundTab" Color="#5a5a5a" />
+	<SolidColorBrush x:Key="ForegroundTabSelected" Color="#000000" />
+
+	<SolidColorBrush x:Key="SelectedForeground" Color="#FFFFFFFF" />
+	<SolidColorBrush x:Key="MouseOverBackground" Color="#FFCCCCCC" />
+	<SolidColorBrush x:Key="SelectedBackground" Color="#FF0078D4" />
+	<SolidColorBrush x:Key="ColorNormal" Color="#FF6699FF" />
+	<SolidColorBrush x:Key="ColorActive" Color="#FF33CC66" />
+	<!-- ColorActive dark enough for 3:1 against the page and for a white tick on it: the accent check box. -->
+	<SolidColorBrush x:Key="ColorAccent" Color="#FF2F9D4C" />
+	<SolidColorBrush x:Key="ColorOver" Color="#FFFFCC66" />
+	<SolidColorBrush x:Key="ColorRecord" Color="#FFFF6666" />
+	<!--  Off or not set up: a grey near the page’s colour, so the dark theme has its own  -->
+	<SolidColorBrush x:Key="ColorInactive" Color="#FFBDBDBD" />
+	<SolidColorBrush x:Key="ColorCurve" Color="#FFFF0000" />
+	<SolidColorBrush x:Key="ColorBrand" Color="#FF0081CB" />
+	<SolidColorBrush x:Key="ColorBrandCyan" Color="#FF007CB8" />
+	<SolidColorBrush x:Key="ColorBrandViolet" Color="#FF6156A3" />
+	<SolidColorBrush x:Key="ColorBrandHighlight" Color="#FF78ADCA" />
+
+	<SolidColorBrush x:Key="SolidColorBrush_BFF">#ff000000</SolidColorBrush>
+
+	<!--  HUE Color Degrees - Light (hue: X, saturation: 10, lightness: 100)  -->
+	<SolidColorBrush x:Key="SolidColorBrush_000L">#FFE6E6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_030L">#FFF2E6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_060L">#FFFFE6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_090L">#F2FFE6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_120L">#E6FFE6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_150L">#E6FFF2</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_180L">#E6FFFF</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_210L">#E6F2FF</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_240L">#E6E6FF</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_270L">#F2E6FF</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_300L">#FFE6FF</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_330L">#FFE6F2</SolidColorBrush>
+
+	<!--  HUE Color Degrees - Dark (hue: X, saturation: 100, lightness: 42)  -->
+	<SolidColorBrush x:Key="SolidColorBrush_000D">#D60000</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_030D">#D66700</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_060D">#D6D600</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_090D">#67D600</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_120D">#00D600</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_150D">#00D667</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_180D">#00D6D6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_210D">#0067D6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_240D">#0000D6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_270D">#6700D6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_300D">#D600D6</SolidColorBrush>
+	<SolidColorBrush x:Key="SolidColorBrush_330D">#D60067</SolidColorBrush>
+
+	<!--  GradientBrush  -->
+	<LinearGradientBrush x:Key="GradientBrushStyle" StartPoint="1,0" EndPoint="1,1">
+		<GradientStop Offset="0" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+		<GradientStop Offset="1" Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
+	</LinearGradientBrush>
+
+	<!--  Canvas: not snapped to whole pixels, which it would take from the window, so the icons drawn on one keep their smooth edges  -->
+	<Style TargetType="Canvas">
+		<Setter Property="SnapsToDevicePixels" Value="False" />
+	</Style>
+
+	<!--  Focus Visual Style  -->
+	<Style x:Key="FocusVisualStyle_Default">
+		<Setter Property="Control.Template">
+			<Setter.Value>
+				<ControlTemplate>
+					<Rectangle
+						RadiusX="{StaticResource CornerRadius}"
+						RadiusY="{StaticResource CornerRadius}"
+						Stroke="{DynamicResource ForegroundBlack}"
+						StrokeDashArray="1 2"
+						StrokeThickness="1" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="FocusVisualStyle_TabItem">
+		<Setter Property="Control.Template">
+			<Setter.Value>
+				<ControlTemplate>
+					<Rectangle
+						Margin="0,0,4,-1"
+						RadiusX="{StaticResource CornerRadius}"
+						RadiusY="{StaticResource CornerRadius}"
+						Stroke="{DynamicResource ForegroundBlack}"
+						StrokeDashArray="1 2"
+						StrokeThickness="1" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  No focus rectangle  -->
+	<Style x:Key="FocusVisualStyle_None">
+		<Setter Property="Control.Template" Value="{x:Null}" />
+	</Style>
+
+	<!--
+		Window: the page colour, and text in the text colour. Sizes and places round to whole pixels at the screen's scale: a
+		text is a fraction of a pixel wide, and the controls after it would stand between pixels, blurred. Each letter stands on
+		whole pixels too (Display), as Windows Forms draws it, where WPF’s own way (Ideal) blurs it. The implicit style
+		below reaches plain windows only: a window class of its own refers to this style by name.
+	-->
+	<Style x:Key="Window_Default" TargetType="Window">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="UseLayoutRounding" Value="True" />
+		<Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+		<Setter Property="TextBlock.LineHeight" Value="{DynamicResource LineHeight}" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+	</Style>
+
+	<!--  RichTextBox showing a read-only document, such as help, at 0.8 size and without a frame: a rich text box takes it by name  -->
+	<Style x:Key="RichTextBox_Default" TargetType="RichTextBox">
+		<Setter Property="Padding" Value="0,0,0,0" />
+		<Setter Property="IsDocumentEnabled" Value="True" />
+		<Setter Property="IsReadOnly" Value="True" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundWhite}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+		<Setter Property="TextBlock.LineHeight" Value="Auto" />
+		<Setter Property="LayoutTransform">
+			<Setter.Value>
+				<ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  StatusBar: plain, with a line along its top in the theme’s line colour, as the Windows Forms status bar is drawn  -->
+	<Style x:Key="StatusBar_Default" TargetType="StatusBar">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDark}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+	</Style>
+
+	<!--  Separator in a status bar: a line one gap from the items beside it and from the bar’s edges, in the colour of the line along the bar’s top  -->
+	<Style x:Key="{x:Static StatusBar.SeparatorStyleKey}" TargetType="Separator">
+		<Setter Property="MinWidth" Value="1" />
+		<Setter Property="MinHeight" Value="1" />
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="Background" Value="{DynamicResource BorderDark}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Separator">
+					<Border Background="{TemplateBinding Background}" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  UserControl  -->
+	<Style x:Key="UserControl_Default" TargetType="UserControl">
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+	</Style>
+
+	<!--  Border Description Normal  -->
+	<Style x:Key="BorderDescriptionNormal" TargetType="Border">
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundHelp}" />
+		<Style.Resources>
+			<Style TargetType="TextBlock">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+				<Setter Property="TextWrapping" Value="Wrap" />
+				<Setter Property="Padding" Value="8,4,8,4" />
+			</Style>
+		</Style.Resources>
+	</Style>
+	<!--  Border Description Warning  -->
+	<Style x:Key="BorderDescriptionWarning" BasedOn="{StaticResource BorderDescriptionNormal}" TargetType="Border">
+		<Setter Property="Background" Value="{DynamicResource BackgroundWarning}" />
+		<Style.Resources>
+			<Style TargetType="TextBlock">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundWarning}" />
+				<Setter Property="TextWrapping" Value="Wrap" />
+				<Setter Property="Padding" Value="8,4,8,4" />
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<!--  Slider  -->
+	<!--
+		WPF's own slider shape and layout, in the theme's colours: the track in the border colour, the thumb in the page
+		colour edged in the grey border colour, lit and pressed as a button is, and pointing at the ticks.
+	-->
+	<Geometry x:Key="SliderThumbHorizontal">M 0,0 L 12,0 12,16 0,16 Z</Geometry>
+	<Geometry x:Key="SliderThumbUp">M 0,4 L 6,0 12,4 12,16 0,16 Z</Geometry>
+	<Geometry x:Key="SliderThumbDown">M 0,0 L 12,0 12,12 6,16 0,12 Z</Geometry>
+	<Geometry x:Key="SliderThumbVertical">M 0,0 L 16,0 16,12 0,12 Z</Geometry>
+	<Geometry x:Key="SliderThumbLeft">M 4,12 L 0,6 4,0 16,0 16,12 Z</Geometry>
+	<Geometry x:Key="SliderThumbRight">M 12,12 L 16,6 12,0 0,0 0,12 Z</Geometry>
+
+	<Style x:Key="SliderRepeatButton" TargetType="RepeatButton">
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="RepeatButton">
+					<Rectangle Fill="Transparent" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  The thumb's shape is the geometry in its Tag.  -->
+	<Style x:Key="SliderThumb" TargetType="Thumb">
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Thumb">
+					<Path
+						x:Name="Grip"
+						Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+						Fill="{DynamicResource BackgroundLight}"
+						SnapsToDevicePixels="True"
+						Stretch="Fill"
+						Stroke="{DynamicResource BorderGray}"
+						StrokeThickness="1"
+						UseLayoutRounding="True" />
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="Grip" Property="Fill" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<Trigger Property="IsDragging" Value="True">
+							<Setter TargetName="Grip" Property="Fill" Value="{DynamicResource BackgroundDarkPressed}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<ControlTemplate x:Key="SliderHorizontal" TargetType="Slider">
+		<Border
+			Background="{TemplateBinding Background}"
+			BorderBrush="{TemplateBinding BorderBrush}"
+			BorderThickness="{TemplateBinding BorderThickness}"
+			SnapsToDevicePixels="True">
+			<Grid>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+				<!--
+					Every tick 4 long: a TickBar draws its middle ticks three quarters as long as itself, so it is drawn a third
+					longer from the track's side and its end ticks are cut back to 4 by the panel round it.
+				-->
+				<Grid Grid.Row="0" ClipToBounds="True">
+					<TickBar
+						x:Name="TopTick"
+						Height="4"
+						Margin="0,0,0,4"
+						Fill="{TemplateBinding Foreground}"
+						Placement="Top"
+						RenderTransformOrigin="0,1"
+						Visibility="Collapsed">
+						<TickBar.RenderTransform>
+							<ScaleTransform ScaleY="1.3333333" />
+						</TickBar.RenderTransform>
+					</TickBar>
+				</Grid>
+				<Grid Grid.Row="2" ClipToBounds="True">
+					<TickBar
+						x:Name="BottomTick"
+						Height="4"
+						Margin="0,4,0,0"
+						Fill="{TemplateBinding Foreground}"
+						Placement="Bottom"
+						RenderTransformOrigin="0,0"
+						Visibility="Collapsed">
+						<TickBar.RenderTransform>
+							<ScaleTransform ScaleY="1.3333333" />
+						</TickBar.RenderTransform>
+					</TickBar>
+				</Grid>
+				<Border
+					x:Name="TrackBackground"
+					Grid.Row="1"
+					Height="4"
+					Margin="4,0"
+					VerticalAlignment="Center"
+					Background="{DynamicResource BorderDark}">
+					<Canvas Margin="-4,0">
+						<Rectangle
+							x:Name="PART_SelectionRange"
+							Height="4"
+							Fill="{DynamicResource SelectedBackground}"
+							Visibility="Hidden" />
+					</Canvas>
+				</Border>
+				<Track x:Name="PART_Track" Grid.Row="1">
+					<Track.DecreaseRepeatButton>
+						<RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource SliderRepeatButton}" />
+					</Track.DecreaseRepeatButton>
+					<Track.IncreaseRepeatButton>
+						<RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource SliderRepeatButton}" />
+					</Track.IncreaseRepeatButton>
+					<Track.Thumb>
+						<Thumb
+							x:Name="Thumb"
+							Width="12"
+							Height="16"
+							VerticalAlignment="Center"
+							Style="{StaticResource SliderThumb}"
+							Tag="{StaticResource SliderThumbHorizontal}" />
+					</Track.Thumb>
+				</Track>
+			</Grid>
+		</Border>
+		<!--  The track runs through the middle of the thumb, pointed or not, as the Windows Forms theme draws it  -->
+		<ControlTemplate.Triggers>
+			<Trigger Property="TickPlacement" Value="TopLeft">
+				<Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="Thumb" Property="Tag" Value="{StaticResource SliderThumbUp}" />
+			</Trigger>
+			<Trigger Property="TickPlacement" Value="BottomRight">
+				<Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="Thumb" Property="Tag" Value="{StaticResource SliderThumbDown}" />
+			</Trigger>
+			<Trigger Property="TickPlacement" Value="Both">
+				<Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+			</Trigger>
+			<Trigger Property="IsSelectionRangeEnabled" Value="True">
+				<Setter TargetName="PART_SelectionRange" Property="Visibility" Value="Visible" />
+			</Trigger>
+		</ControlTemplate.Triggers>
+	</ControlTemplate>
+
+	<ControlTemplate x:Key="SliderVertical" TargetType="Slider">
+		<Border
+			Background="{TemplateBinding Background}"
+			BorderBrush="{TemplateBinding BorderBrush}"
+			BorderThickness="{TemplateBinding BorderThickness}"
+			SnapsToDevicePixels="True">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" MinWidth="{TemplateBinding MinWidth}" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<!--  Every tick 4 long, as on the horizontal slider  -->
+				<Grid Grid.Column="0" ClipToBounds="True">
+					<TickBar
+						x:Name="TopTick"
+						Width="4"
+						Margin="0,0,4,0"
+						Fill="{TemplateBinding Foreground}"
+						Placement="Left"
+						RenderTransformOrigin="1,0"
+						Visibility="Collapsed">
+						<TickBar.RenderTransform>
+							<ScaleTransform ScaleX="1.3333333" />
+						</TickBar.RenderTransform>
+					</TickBar>
+				</Grid>
+				<Grid Grid.Column="2" ClipToBounds="True">
+					<TickBar
+						x:Name="BottomTick"
+						Width="4"
+						Margin="4,0,0,0"
+						Fill="{TemplateBinding Foreground}"
+						Placement="Right"
+						RenderTransformOrigin="0,0"
+						Visibility="Collapsed">
+						<TickBar.RenderTransform>
+							<ScaleTransform ScaleX="1.3333333" />
+						</TickBar.RenderTransform>
+					</TickBar>
+				</Grid>
+				<Border
+					x:Name="TrackBackground"
+					Grid.Column="1"
+					Width="4"
+					Margin="0,4"
+					HorizontalAlignment="Center"
+					Background="{DynamicResource BorderDark}">
+					<Canvas Margin="0,-4">
+						<Rectangle
+							x:Name="PART_SelectionRange"
+							Width="4"
+							Fill="{DynamicResource SelectedBackground}"
+							Visibility="Hidden" />
+					</Canvas>
+				</Border>
+				<Track x:Name="PART_Track" Grid.Column="1">
+					<Track.DecreaseRepeatButton>
+						<RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource SliderRepeatButton}" />
+					</Track.DecreaseRepeatButton>
+					<Track.IncreaseRepeatButton>
+						<RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource SliderRepeatButton}" />
+					</Track.IncreaseRepeatButton>
+					<Track.Thumb>
+						<Thumb
+							x:Name="Thumb"
+							Width="16"
+							Height="12"
+							Style="{StaticResource SliderThumb}"
+							Tag="{StaticResource SliderThumbVertical}" />
+					</Track.Thumb>
+				</Track>
+			</Grid>
+		</Border>
+		<!--  The track runs through the middle of the thumb, pointed or not, as the Windows Forms theme draws it  -->
+		<ControlTemplate.Triggers>
+			<Trigger Property="TickPlacement" Value="TopLeft">
+				<Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="Thumb" Property="Tag" Value="{StaticResource SliderThumbLeft}" />
+			</Trigger>
+			<Trigger Property="TickPlacement" Value="BottomRight">
+				<Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="Thumb" Property="Tag" Value="{StaticResource SliderThumbRight}" />
+			</Trigger>
+			<Trigger Property="TickPlacement" Value="Both">
+				<Setter TargetName="TopTick" Property="Visibility" Value="Visible" />
+				<Setter TargetName="BottomTick" Property="Visibility" Value="Visible" />
+			</Trigger>
+			<Trigger Property="IsSelectionRangeEnabled" Value="True">
+				<Setter TargetName="PART_SelectionRange" Property="Visibility" Value="Visible" />
+			</Trigger>
+		</ControlTemplate.Triggers>
+	</ControlTemplate>
+
+	<Style x:Key="Slider_Default" TargetType="Slider">
+		<Setter Property="IsSnapToTickEnabled" Value="True" />
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{DynamicResource BackgroundDark}" />
+		<Setter Property="Stylus.IsPressAndHoldEnabled" Value="False" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderBrush" Value="Transparent" />
+		<Setter Property="Template" Value="{StaticResource SliderHorizontal}" />
+		<Style.Triggers>
+			<!--  Vertical: as tall as its place and in the middle across it, as a horizontal one is as wide as its place and in the middle down it  -->
+			<Trigger Property="Orientation" Value="Vertical">
+				<Setter Property="Template" Value="{StaticResource SliderVertical}" />
+				<Setter Property="HorizontalAlignment" Value="Center" />
+				<Setter Property="VerticalAlignment" Value="Stretch" />
+			</Trigger>
+			<!--  Disabled, at half strength, as a button is.  -->
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--  ProgressBar: WPF's own, its track in a button's colour, edged as a border is, filled in the active colour.  -->
+	<Style x:Key="ProgressBar_Default" TargetType="ProgressBar">
+		<Setter Property="Foreground" Value="{DynamicResource ColorActive}" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderDark}" />
+		<Style.Triggers>
+			<!--  Disabled, at half strength, as a slider is.  -->
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--
+		GridSplitter: a line at either side and, in the middle, a grip of five dots, 4 across and 8 apart. The splitter
+		stretches across its whole cell, where WPF would put it at the right of it. The dots are on a canvas, which does
+		not cut what it holds, so on a splitter too short for the grip the dots run to its edge.
+	-->
+	<Style x:Key="GridSplitterHorizontal" TargetType="GridSplitter">
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="ResizeBehavior" Value="PreviousAndNext" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type GridSplitter}">
+					<!--  The "Transparent" background is necessary for the resize icon to be visible beneath the mouse correctly.  -->
+					<Grid Background="Transparent">
+						<StackPanel Margin="4" VerticalAlignment="Center">
+							<Canvas Width="36" Height="4">
+								<Ellipse
+									Canvas.Left="0"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="8"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="16"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="24"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="32"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+							</Canvas>
+						</StackPanel>
+						<StackPanel Height="1" VerticalAlignment="Top" Background="{DynamicResource BorderDark}" />
+						<StackPanel Height="1" VerticalAlignment="Bottom" Background="{DynamicResource BorderDark}" />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="GridSplitterVertical" TargetType="GridSplitter">
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="ResizeBehavior" Value="PreviousAndNext" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type GridSplitter}">
+					<!--  The "Transparent" background is necessary for the resize icon to be visible beneath the mouse correctly.  -->
+					<Grid Background="Transparent">
+						<StackPanel Margin="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+							<StackPanel.LayoutTransform>
+								<RotateTransform Angle="90" />
+							</StackPanel.LayoutTransform>
+							<Canvas Width="36" Height="4">
+								<Ellipse
+									Canvas.Left="0"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="8"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="16"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="24"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+								<Ellipse
+									Canvas.Left="32"
+									Width="4"
+									Height="4"
+									Fill="{DynamicResource BorderDark}" />
+							</Canvas>
+						</StackPanel>
+						<StackPanel Width="1" HorizontalAlignment="Left" Background="{DynamicResource BorderDark}" />
+						<StackPanel Width="1" HorizontalAlignment="Right" Background="{DynamicResource BorderDark}" />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--
+		DropDown Control Face: a rounded face is one shape as large as its control, and its line, where one shows, is another Border over
+		it, as FormsTheme draws them; so are all rounded faces here. A Border that has both draws two shapes side by side, and the page
+		shines through where their smoothed edges meet, which blurs the corners.
+	-->
+	<Style x:Key="DropDownControlFace" TargetType="Border">
+		<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+	</Style>
+
+	<!--  DropDown Control Border: room for a line, 4 between it and the text and triangle at either side, and 24 high, the standard height of a control with a line of text, with its text and triangle in the middle  -->
+	<Style x:Key="DropDownControlBorder" TargetType="Border">
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Padding" Value="4,0" />
+		<Setter Property="MinHeight" Value="{DynamicResource StandardHeight}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+	</Style>
+
+	<!--  DropDown Control Triangle: as wide as its column  -->
+	<Style x:Key="DropDownControlTriangle" TargetType="Path">
+		<Setter Property="Grid.Column" Value="1" />
+		<Setter Property="Width" Value="16" />
+		<Setter Property="Height" Value="8" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="Data" Value="M 0,0 L 16,0 L 8,8 Z" />
+		<Setter Property="Fill" Value="{DynamicResource ForegroundBlack}" />
+	</Style>
+
+	<!--  DropDown Popup Border: the rounded panel a drop-down list or a menu opens, in a drop-down's face colour, its text drawn with ClearType, which WPF leaves out where text may stand on nothing, as in a see-through window  -->
+	<Style x:Key="DropDownPopupBorder" BasedOn="{StaticResource DropDownControlFace}" TargetType="Border">
+		<Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+	</Style>
+
+	<!--  DropDown Items Border: the same for the items in a panel’s part that scrolls, which WPF draws apart, without the panel behind it. Rounder than the panel, so that the panel’s edge is not drawn twice, which would make it coarse  -->
+	<Style x:Key="DropDownItemsBorder" BasedOn="{StaticResource DropDownPopupBorder}" TargetType="Border">
+		<Setter Property="CornerRadius" Value="8" />
+	</Style>
+
+	<!--  Content cut to the rounded corners of the Border around it, each to that corner’s radius, so a trigger that changes the Border’s
+	      corners changes the cut too. A clip, not an opacity mask: a mask draws the content off-screen, where its text loses ClearType.
+	      The clip is the box less a notch outside each corner’s arc, each notch drawn about its own corner at 0,0, then scaled by the
+	      radius and moved by the width or height: XAML can bind a value, but not add two. The clip is a resource of the grid it cuts,
+	      which takes it by DynamicResource: a clip set on the grid in the template is also built once as WPF reads the compiled
+	      template, and its bindings, which find no grid, are reported as errors. The box is a path: WPF measures a RectangleGeometry
+	      with a copy of its transform, bindings and all, which fail the same way  -->
+	<Style x:Key="RoundedContent" TargetType="ContentControl">
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ContentControl">
+					<Grid Clip="{DynamicResource RoundedClip}">
+						<Grid.Resources>
+							<CombinedGeometry x:Key="RoundedClip" GeometryCombineMode="Exclude">
+								<CombinedGeometry.Geometry1>
+									<PathGeometry Figures="M0,0 L1,0 L1,1 L0,1 Z">
+										<PathGeometry.Transform>
+											<ScaleTransform ScaleX="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}" ScaleY="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}" />
+										</PathGeometry.Transform>
+									</PathGeometry>
+								</CombinedGeometry.Geometry1>
+								<CombinedGeometry.Geometry2>
+									<GeometryGroup>
+										<PathGeometry Figures="M0,0 L1,0 A1,1 0 0 0 0,1 Z">
+											<PathGeometry.Transform>
+												<ScaleTransform ScaleX="{Binding CornerRadius.TopLeft, RelativeSource={RelativeSource AncestorType=Border}}" ScaleY="{Binding CornerRadius.TopLeft, RelativeSource={RelativeSource AncestorType=Border}}" />
+											</PathGeometry.Transform>
+										</PathGeometry>
+										<PathGeometry Figures="M0,0 L0,1 A1,1 0 0 0 -1,0 Z">
+											<PathGeometry.Transform>
+												<TransformGroup>
+													<ScaleTransform ScaleX="{Binding CornerRadius.TopRight, RelativeSource={RelativeSource AncestorType=Border}}" ScaleY="{Binding CornerRadius.TopRight, RelativeSource={RelativeSource AncestorType=Border}}" />
+													<TranslateTransform X="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}" />
+												</TransformGroup>
+											</PathGeometry.Transform>
+										</PathGeometry>
+										<PathGeometry Figures="M0,0 L1,0 A1,1 0 0 1 0,-1 Z">
+											<PathGeometry.Transform>
+												<TransformGroup>
+													<ScaleTransform ScaleX="{Binding CornerRadius.BottomLeft, RelativeSource={RelativeSource AncestorType=Border}}" ScaleY="{Binding CornerRadius.BottomLeft, RelativeSource={RelativeSource AncestorType=Border}}" />
+													<TranslateTransform Y="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}" />
+												</TransformGroup>
+											</PathGeometry.Transform>
+										</PathGeometry>
+										<PathGeometry Figures="M0,0 L0,-1 A1,1 0 0 1 -1,0 Z">
+											<PathGeometry.Transform>
+												<TransformGroup>
+													<ScaleTransform ScaleX="{Binding CornerRadius.BottomRight, RelativeSource={RelativeSource AncestorType=Border}}" ScaleY="{Binding CornerRadius.BottomRight, RelativeSource={RelativeSource AncestorType=Border}}" />
+													<TranslateTransform X="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}" Y="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}" />
+												</TransformGroup>
+											</PathGeometry.Transform>
+										</PathGeometry>
+									</GeometryGroup>
+								</CombinedGeometry.Geometry2>
+							</CombinedGeometry>
+						</Grid.Resources>
+						<ContentPresenter />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  MenuItem on a menu bar: its icon and text, and the menu it drops down  -->
+	<ControlTemplate x:Key="MenuItemTopLevel_Template" TargetType="MenuItem">
+		<Border
+			x:Name="ItemFace"
+			Padding="{TemplateBinding Padding}"
+			Background="{TemplateBinding Background}"
+			CornerRadius="{DynamicResource CornerRadius_Default}">
+			<Grid VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<ContentPresenter
+					x:Name="Icon"
+					Width="{DynamicResource IconSize}"
+					Height="{DynamicResource IconSize}"
+					Margin="0,0,4,0"
+					ContentSource="Icon" />
+				<ContentPresenter
+					Grid.Column="1"
+					ContentSource="Header"
+					RecognizesAccessKey="True" />
+				<Popup
+					x:Name="PART_Popup"
+					AllowsTransparency="True"
+					Focusable="False"
+					IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+					Placement="Bottom"
+					PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
+					<Border Style="{StaticResource DropDownPopupBorder}">
+						<ScrollViewer Style="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type FrameworkElement}, ResourceId=MenuScrollViewer}}">
+							<Border Style="{StaticResource DropDownItemsBorder}">
+								<ItemsPresenter
+									Grid.IsSharedSizeScope="True"
+									KeyboardNavigation.DirectionalNavigation="Cycle"
+									KeyboardNavigation.TabNavigation="Cycle" />
+							</Border>
+						</ScrollViewer>
+					</Border>
+				</Popup>
+			</Grid>
+		</Border>
+		<ControlTemplate.Triggers>
+			<Trigger Property="IsSuspendingPopupAnimation" Value="True">
+				<Setter TargetName="PART_Popup" Property="PopupAnimation" Value="None" />
+			</Trigger>
+			<Trigger Property="Icon" Value="{x:Null}">
+				<Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+			</Trigger>
+			<Trigger Property="IsHighlighted" Value="True">
+				<Setter TargetName="ItemFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+			</Trigger>
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter TargetName="ItemFace" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+				<Setter TargetName="Icon" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+			</Trigger>
+		</ControlTemplate.Triggers>
+	</ControlTemplate>
+
+	<!--
+		MenuItem in a menu: a row of its icon or tick, text, shortcut and the arrow of the menu it opens. Each column is as wide as
+		the widest in the menu, so the rows line up, and a column no row uses takes no room.
+	-->
+	<ControlTemplate x:Key="MenuItemSubmenu_Template" TargetType="MenuItem">
+		<Border
+			x:Name="ItemFace"
+			Padding="{TemplateBinding Padding}"
+			Background="{TemplateBinding Background}"
+			CornerRadius="{DynamicResource CornerRadius_Default}">
+			<Grid VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemIconColumn" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGestureColumn" />
+					<ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemArrowColumn" />
+				</Grid.ColumnDefinitions>
+				<Grid
+					x:Name="IconSite"
+					Width="{DynamicResource IconSize}"
+					Height="{DynamicResource IconSize}"
+					Margin="0,0,4,0">
+					<ContentPresenter x:Name="Icon" ContentSource="Icon" />
+					<Path
+						x:Name="Tick"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Data="{StaticResource TickGeometry}"
+						Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+						Visibility="Collapsed" />
+				</Grid>
+				<ContentPresenter
+					Grid.Column="1"
+					ContentSource="Header"
+					RecognizesAccessKey="True" />
+				<TextBlock
+					x:Name="Gesture"
+					Grid.Column="2"
+					Margin="16,0,0,0"
+					Text="{TemplateBinding InputGestureText}" />
+				<Path
+					x:Name="Arrow"
+					Grid.Column="3"
+					Margin="8,0,0,0"
+					VerticalAlignment="Center"
+					Data="M 0,0 L 4,4 L 0,8 Z"
+					Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
+					Visibility="Collapsed" />
+				<Popup
+					x:Name="PART_Popup"
+					AllowsTransparency="True"
+					Focusable="False"
+					IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+					Placement="Right"
+					PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
+					<Border Style="{StaticResource DropDownPopupBorder}">
+						<ScrollViewer Style="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type FrameworkElement}, ResourceId=MenuScrollViewer}}">
+							<Border Style="{StaticResource DropDownItemsBorder}">
+								<ItemsPresenter
+									Grid.IsSharedSizeScope="True"
+									KeyboardNavigation.DirectionalNavigation="Cycle"
+									KeyboardNavigation.TabNavigation="Cycle" />
+							</Border>
+						</ScrollViewer>
+					</Border>
+				</Popup>
+			</Grid>
+		</Border>
+		<!--  Triggers: a tick or a checkable item keeps the icon's room, and a tick takes the icon's place  -->
+		<ControlTemplate.Triggers>
+			<Trigger Property="IsSuspendingPopupAnimation" Value="True">
+				<Setter TargetName="PART_Popup" Property="PopupAnimation" Value="None" />
+			</Trigger>
+			<MultiTrigger>
+				<MultiTrigger.Conditions>
+					<Condition Property="Icon" Value="{x:Null}" />
+					<Condition Property="IsCheckable" Value="False" />
+				</MultiTrigger.Conditions>
+				<Setter TargetName="IconSite" Property="Visibility" Value="Collapsed" />
+			</MultiTrigger>
+			<Trigger Property="IsChecked" Value="True">
+				<Setter TargetName="IconSite" Property="Visibility" Value="Visible" />
+				<Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+				<Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+			</Trigger>
+			<Trigger Property="Role" Value="SubmenuHeader">
+				<Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+			</Trigger>
+			<Trigger Property="InputGestureText" Value="">
+				<Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+			</Trigger>
+			<Trigger Property="IsHighlighted" Value="True">
+				<Setter TargetName="ItemFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+			</Trigger>
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter TargetName="ItemFace" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+				<Setter TargetName="Icon" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+			</Trigger>
+		</ControlTemplate.Triggers>
+	</ControlTemplate>
+
+	<!--
+		MenuItem: 24 high, the standard height of a control with a line of text, with its text 4 inside its edge, filled in the
+		selection colour while the keyboard or the mouse highlights it; a header on a menu bar, a row anywhere else
+	-->
+	<Style x:Key="MenuItem_Default" TargetType="MenuItem">
+		<Setter Property="MinHeight" Value="{DynamicResource StandardHeight}" />
+		<Setter Property="Padding" Value="4,0" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Template" Value="{StaticResource MenuItemSubmenu_Template}" />
+		<Style.Triggers>
+			<Trigger Property="Role" Value="TopLevelHeader">
+				<Setter Property="Template" Value="{StaticResource MenuItemTopLevel_Template}" />
+			</Trigger>
+			<Trigger Property="Role" Value="TopLevelItem">
+				<Setter Property="Template" Value="{StaticResource MenuItemTopLevel_Template}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--
+		Separator in a menu: a line across it, 4 in from its sides and from the rows above and below, in the grey line colour,
+		which shows on the menu's panel in both themes and on the white menu Windows draws for a text box
+	-->
+	<Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+		<Setter Property="Height" Value="1" />
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="Background" Value="{DynamicResource BorderGray}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Separator">
+					<Border Background="{TemplateBinding Background}" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ContextMenu: the rounded panel of a drop-down, holding the menu's rows, its text as Window_Default has it, as nothing is taken over from the window  -->
+	<Style x:Key="ContextMenu_Default" TargetType="ContextMenu">
+		<Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+		<Setter Property="TextBlock.LineHeight" Value="{DynamicResource LineHeight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Grid.IsSharedSizeScope" Value="True" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ContextMenu">
+					<Border Style="{StaticResource DropDownPopupBorder}">
+						<ScrollViewer Style="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type FrameworkElement}, ResourceId=MenuScrollViewer}}">
+							<Border Style="{StaticResource DropDownItemsBorder}">
+								<ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+							</Border>
+						</ScrollViewer>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ToolTip: in the Windows look, its text as Window_Default has it, as nothing is taken over from the window  -->
+	<Style x:Key="ToolTip_Default" TargetType="ToolTip">
+		<Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+		<Setter Property="TextBlock.LineHeight" Value="{DynamicResource LineHeight}" />
+	</Style>
+
+	<!--  Menu bar: in the page colour, as the status bar  -->
+	<Style x:Key="MenuBar_Default" TargetType="Menu">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+	</Style>
+
+	<!--  Menu as one drop-down button showing the menu's Tag, its items dropping down under the mouse; menu bars take MenuBar_Default  -->
+	<Style x:Key="Menu_Default" TargetType="Menu">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Menu">
+					<Grid>
+						<Border Name="DropDownControlFace" Style="{StaticResource DropDownControlFace}" />
+						<Border Name="DropDownControlBorder" Style="{StaticResource DropDownControlBorder}">
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition />
+									<ColumnDefinition Width="16" />
+								</Grid.ColumnDefinitions>
+								<Label Margin="0,0,4,0" VerticalAlignment="Center" Content="{TemplateBinding Tag}" />
+								<Path Style="{StaticResource DropDownControlTriangle}" />
+							</Grid>
+						</Border>
+						<Popup
+							Name="PART_MenuPopup"
+							AllowsTransparency="True"
+							IsOpen="{Binding Path=IsMouseOver, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+							Placement="Bottom">
+							<Border Style="{StaticResource DropDownPopupBorder}">
+								<StackPanel IsItemsHost="True" />
+							</Border>
+						</Popup>
+					</Grid>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="DropDownControlFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Resources>
+			<!--  MenuItem Template  -->
+			<Style TargetType="MenuItem">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="MenuItem">
+							<Border Name="PART_Border" Padding="12,4,12,4" CornerRadius="{DynamicResource CornerRadius_Default}">
+								<Grid>
+									<Popup
+										Name="PART_Popup"
+										AllowsTransparency="True"
+										IsOpen="{Binding Path=IsMouseOver, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+										Placement="Bottom">
+										<Border Style="{StaticResource DropDownPopupBorder}">
+											<StackPanel IsItemsHost="True" />
+										</Border>
+									</Popup>
+									<ContentPresenter Content="{TemplateBinding Header}" />
+								</Grid>
+							</Border>
+							<!--  Triggers  -->
+							<ControlTemplate.Triggers>
+								<Trigger Property="IsMouseOver" Value="True">
+									<Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+								</Trigger>
+							</ControlTemplate.Triggers>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<!--  Label  -->
+	<Style x:Key="Label_Default" TargetType="Label">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<!--  Not snapped to whole pixels, which it would take from the window  -->
+		<Setter Property="SnapsToDevicePixels" Value="False" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Padding" Value="0" />
+		<Style.Triggers>
+			<!--  Disabled: its text in the colour of every disabled text, and not in WPF's own grey for a disabled label  -->
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--  ContentControl  -->
+	<Style x:Key="ContentControl_Default" TargetType="ContentControl">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ContentControl">
+					<ControlTemplate.Resources>
+						<Style TargetType="Image">
+							<Setter Property="Width" Value="{DynamicResource IconSize}" />
+							<Setter Property="Height" Value="{DynamicResource IconSize}" />
+						</Style>
+						<Style TargetType="Label">
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="Margin" Value="4,0,0,0" />
+							<Setter Property="VerticalAlignment" Value="Center" />
+						</Style>
+					</ControlTemplate.Resources>
+					<!--  Template  -->
+					<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  BUTTON StackPanel  -->
+	<Style x:Key="ButtonStackPanel" TargetType="StackPanel">
+		<Setter Property="Orientation" Value="Horizontal" />
+		<Setter Property="IsHitTestVisible" Value="False" />
+	</Style>
+
+	<!--  ContentControl - Button: an icon as tall as the text beside it  -->
+	<Style x:Key="ButtonContentControl" TargetType="ContentControl">
+		<Setter Property="Width" Value="{DynamicResource IconSize}" />
+		<Setter Property="Height" Value="{DynamicResource IconSize}" />
+	</Style>
+
+	<!--
+		Label: its text in its button's colour, and disabled in the colour of every disabled text. The colour comes from the button,
+		not the nearest presenter: on a page not shown yet that is the window's own, which Windows replaces when its theme changes.
+	-->
+	<Style x:Key="ButtonLabel" TargetType="Label">
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+		<Style.Triggers>
+			<Trigger Property="IsEnabled" Value="False">
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--  Button: 24 high, the standard height of a control with a line of text, its text in the middle and 4 inside its line at either side  -->
+	<Style x:Key="Button_Default" TargetType="Button">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="MinWidth" Value="{DynamicResource StandardHeight}" />
+		<Setter Property="MinHeight" Value="{DynamicResource StandardHeight}" />
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="Padding" Value="4,0" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<!--  The line has its room where none shows, so a button stands as tall as a text box or drop-down beside it  -->
+				<ControlTemplate TargetType="Button">
+					<ControlTemplate.Resources>
+						<Style TargetType="Border">
+							<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+						</Style>
+						<Style TargetType="ContentPresenter">
+							<Setter Property="HorizontalAlignment" Value="Center" />
+							<Setter Property="VerticalAlignment" Value="Center" />
+						</Style>
+						<Style TargetType="StackPanel">
+							<Setter Property="Orientation" Value="Horizontal" />
+							<Setter Property="HorizontalAlignment" Value="Center" />
+						</Style>
+						<!--  Disabled, a picture fades as the face does  -->
+						<Style TargetType="ContentControl">
+							<Setter Property="Focusable" Value="False" />
+							<Setter Property="Width" Value="{DynamicResource IconSize}" />
+							<Setter Property="Height" Value="{DynamicResource IconSize}" />
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+						<Style TargetType="Image">
+							<Setter Property="Width" Value="{DynamicResource IconSize}" />
+							<Setter Property="Height" Value="{DynamicResource IconSize}" />
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+						<Style TargetType="Label">
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="Margin" Value="4,0,0,0" />
+							<Setter Property="VerticalAlignment" Value="Center" />
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+					</ControlTemplate.Resources>
+					<!--  Template: the face, and the line and the content over it, so the face can fade alone  -->
+					<Grid>
+						<Border Name="ButtonFace" Background="{TemplateBinding Background}" />
+						<Border Name="ButtonBorder" Padding="{TemplateBinding Padding}" BorderThickness="{TemplateBinding BorderThickness}">
+							<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" RecognizesAccessKey="True" />
+						</Border>
+					</Grid>
+					<!--  Triggers  -->
+					<ControlTemplate.Triggers>
+						<!--  Pressed under the mouse: the face in the pressed colour  -->
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+								<Condition Property="IsPressed" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="ButtonFace" Property="Background" Value="{DynamicResource BackgroundDarkPressed}" />
+						</MultiTrigger>
+
+						<!--  Under the mouse: the face in the selection colour  -->
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+								<Condition Property="IsPressed" Value="False" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="ButtonFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+
+						<!--  The button Enter presses, while the focus is on a control that is not a button: a line round its face in the grey text colour, as Windows marks it; under the mouse the face is lit to its edge instead  -->
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsDefaulted" Value="True" />
+								<Condition Property="IsMouseOver" Value="False" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource ForegroundGray}" />
+						</MultiTrigger>
+
+						<!--  Disabled: the face at half strength, the text in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="ButtonFace" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="ButtonBorder" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Button for ToolBar  -->
+	<Style x:Key="ToolBarButton" BasedOn="{StaticResource Button_Default}" TargetType="Button">
+		<Setter Property="Margin" Value="0" />
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
+	<!--  ListBox  -->
+	<Style x:Key="ListBox_Default" TargetType="ListBox">
+		<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ListBox">
+					<Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerRadius_Default}">
+						<Border BorderBrush="{DynamicResource BorderDark}" BorderThickness="1" CornerRadius="{DynamicResource CornerRadius_Default}">
+							<ContentControl Style="{StaticResource RoundedContent}">
+								<ScrollViewer RenderOptions.EdgeMode="Aliased">
+									<ItemsPresenter />
+								</ScrollViewer>
+							</ContentControl>
+						</Border>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ListBoxItem  -->
+	<Style x:Key="ListBoxItem_Default" TargetType="ListBoxItem">
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ListBoxItem">
+					<ControlTemplate.Resources>
+						<!--  Disabled, a picture fades as the face does  -->
+						<Style TargetType="Image">
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+					</ControlTemplate.Resources>
+					<!--  The face, and the content over it, so the face can fade alone  -->
+					<Grid>
+						<Border
+							Name="ItemFace"
+							Background="{TemplateBinding Background}"
+							BorderBrush="{TemplateBinding BorderBrush}"
+							BorderThickness="{TemplateBinding BorderThickness}" />
+						<Border
+							Name="ItemContent"
+							Padding="{TemplateBinding Padding}"
+							BorderBrush="Transparent"
+							BorderThickness="{TemplateBinding BorderThickness}">
+							<ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+						</Border>
+					</Grid>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsSelected" Value="True">
+							<Setter Property="Background" Value="{DynamicResource SelectedBackground}" />
+							<Setter Property="Foreground" Value="{DynamicResource SelectedForeground}" />
+						</Trigger>
+						<!--  Disabled: the face at half strength, the text in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="ItemFace" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="ItemContent" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  TabControl  -->
+	<!--  This style is making control to fail garbage collection (leak memory)  -->
+	<Style x:Key="TabControl_Default" TargetType="TabControl">
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="TabControl">
+					<Grid x:Name="templateRoot" KeyboardNavigation.TabNavigation="Local">
+						<!--  Define RowDefinitions with names for use in triggers  -->
+						<Grid.RowDefinitions>
+							<RowDefinition x:Name="RowDefinition0" Height="Auto" />
+							<RowDefinition x:Name="RowDefinition1" Height="*" />
+						</Grid.RowDefinitions>
+
+						<!--  TabPanel for tab headers  -->
+						<TabPanel
+							x:Name="HeaderPanel"
+							Grid.Row="0"
+							Panel.ZIndex="1"
+							IsItemsHost="True" />
+
+						<!--  Border around the content area  -->
+						<Border
+							x:Name="MainBorder"
+							Grid.Row="1"
+							BorderBrush="{DynamicResource BorderDark}"
+							BorderThickness="1"
+							CornerRadius="{DynamicResource CornerRadius_TabPageTop}"
+							SnapsToDevicePixels="True" />
+
+						<!--  Content area  -->
+						<Border x:Name="ContentPanel" Grid.Row="1" Margin="1" Background="{DynamicResource BackgroundLight}" CornerRadius="{DynamicResource CornerRadius_TabPageTop}">
+							<ContentControl Style="{StaticResource RoundedContent}">
+								<ContentPresenter x:Name="PART_SelectedContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" ContentSource="SelectedContent" />
+							</ContentControl>
+						</Border>
+					</Grid>
+
+					<!--  ControlTemplate Triggers to respond to TabStripPlacement  -->
+					<ControlTemplate.Triggers>
+						<!--  Trigger for TabStripPlacement="Bottom"  -->
+						<Trigger Property="TabStripPlacement" Value="Bottom">
+							<!--  Swap the positions of the HeaderPanel and ContentPanel  -->
+							<Setter TargetName="HeaderPanel" Property="Grid.Row" Value="1" />
+							<Setter TargetName="MainBorder" Property="Grid.Row" Value="0" />
+							<Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+
+							<!--  Swap the heights of the RowDefinitions  -->
+							<Setter TargetName="RowDefinition0" Property="Height" Value="*" />
+							<Setter TargetName="RowDefinition1" Property="Height" Value="Auto" />
+
+							<!--  Adjust CornerRadius for the borders  -->
+							<Setter TargetName="MainBorder" Property="CornerRadius" Value="{DynamicResource CornerRadius_TabPageBottom}" />
+							<Setter TargetName="ContentPanel" Property="CornerRadius" Value="{DynamicResource CornerRadius_TabPageBottom}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+
+		<!--  Style Resources for TabItems  -->
+		<Style.Resources>
+			<!--  Style for TabItem  -->
+			<Style TargetType="TabItem">
+				<Setter Property="MinHeight" Value="{DynamicResource StandardHeight}" />
+				<Setter Property="SnapsToDevicePixels" Value="True" />
+				<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_TabItem}" />
+				<Setter Property="Background" Value="{DynamicResource BackgroundTabSelected}" />
+				<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="TabItem">
+							<ControlTemplate.Resources>
+								<!--
+									A label on the tab's page takes the page's text colour; one in a header, as the tab's own or a group's, takes
+									that header's. Not the nearest presenter's colour for all: on a page not shown yet the nearest is the window's
+									own, which Windows replaces when its theme changes, leaving the label black.
+								-->
+								<Style TargetType="Label">
+									<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+									<Setter Property="Padding" Value="0" />
+									<Setter Property="Margin" Value="4,0,0,0" />
+									<Setter Property="VerticalAlignment" Value="Center" />
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding ContentSource, RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="Header">
+											<Setter Property="Foreground" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+								<Style TargetType="ContentControl">
+									<Setter Property="Width" Value="{DynamicResource IconSize}" />
+									<Setter Property="Height" Value="{DynamicResource IconSize}" />
+									<Setter Property="VerticalAlignment" Value="Center" />
+									<Setter Property="Focusable" Value="False" />
+								</Style>
+							</ControlTemplate.Resources>
+							<!--
+								The tab is 24 high, the standard height of a control with a line of text, with its text 4 inside its edge at either
+								side and in the middle of its height. Its edge has a line only above the text, so 1 below the text stands in for the
+								line a button has there.
+							-->
+							<Grid Name="TiGrid" Margin="0,0,4,-1">
+								<Border
+									Name="TiFace"
+									Margin="0,0,0,1"
+									Background="{DynamicResource BackgroundDark}"
+									CornerRadius="{DynamicResource CornerRadius_TabTop}">
+									<Border
+										Name="TiBorder"
+										Padding="4,0,4,1"
+										BorderThickness="1,1,1,0"
+										CornerRadius="{DynamicResource CornerRadius_TabTop}">
+										<ContentPresenter
+											Name="TiContent"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center"
+											ContentSource="Header"
+											TextElement.Foreground="{DynamicResource ForegroundTab}" />
+									</Border>
+								</Border>
+								<Border
+									Name="BoBorder"
+									Margin="1,0,1,0"
+									BorderBrush="{DynamicResource BorderDark}"
+									BorderThickness="0,0,0,1" />
+							</Grid>
+							<!--  Triggers for TabItem  -->
+							<ControlTemplate.Triggers>
+								<Trigger Property="IsSelected" Value="True">
+									<!--  Header text only: the tab page inherits the TabItem's own Foreground  -->
+									<Setter TargetName="TiContent" Property="TextElement.Foreground" Value="{DynamicResource ForegroundTabSelected}" />
+									<!--  Use Binding instead of TemplateBinding  -->
+									<Setter TargetName="TiFace" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+									<Setter TargetName="TiBorder" Property="BorderBrush" Value="{DynamicResource BorderDark}" />
+									<Setter TargetName="BoBorder" Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+								</Trigger>
+								<MultiTrigger>
+									<MultiTrigger.Conditions>
+										<Condition Property="IsMouseOver" Value="True" />
+										<Condition Property="IsSelected" Value="False" />
+									</MultiTrigger.Conditions>
+									<MultiTrigger.Setters>
+										<Setter TargetName="TiFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+									</MultiTrigger.Setters>
+								</MultiTrigger>
+
+								<!--  DataTrigger to adjust CornerRadius when TabStripPlacement is Bottom  -->
+								<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TabControl}, Path=TabStripPlacement}" Value="Bottom">
+									<Setter TargetName="TiFace" Property="CornerRadius" Value="{DynamicResource CornerRadius_TabBottom}" />
+									<Setter TargetName="TiFace" Property="Margin" Value="0,1,0,0" />
+									<Setter TargetName="TiBorder" Property="CornerRadius" Value="{DynamicResource CornerRadius_TabBottom}" />
+									<Setter TargetName="TiBorder" Property="BorderThickness" Value="1,0,1,1" />
+									<Setter TargetName="TiBorder" Property="Padding" Value="4,1,4,0" />
+									<Setter TargetName="BoBorder" Property="BorderThickness" Value="0,1,0,0" />
+									<Setter TargetName="TiGrid" Property="Margin" Value="0,-1,4,0" />
+								</DataTrigger>
+								<!--  Disabled: its text in the colour of every disabled text, selected or not  -->
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter TargetName="TiContent" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+								</Trigger>
+
+							</ControlTemplate.Triggers>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<!--  TextBlock  -->
+	<Style x:Key="TextBlock_Default" TargetType="TextBlock">
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!--
+		Shared TextBox Style: 24 high, the standard height of a control with a line of text, or taller for more lines, with its
+		text in the middle and 4 inside the 1-pixel edge at either side; beside the text, WPF's text view keeps 2 of its own
+	-->
+	<Style x:Key="SharedTextBoxStyle" TargetType="Control">
+		<Setter Property="MinHeight" Value="{DynamicResource StandardHeight}" />
+		<Setter Property="Margin" Value="4" />
+		<Setter Property="Padding" Value="2,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundWhite}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<!--
+			The edge is a check box's: the field edge in the light theme and the box's own colour in the dark one, where the field
+			edge is nearly the page's colour, so the whole box shows. In a list, whose rows are the box's colour, it is grey instead.
+		-->
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderCheck}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Style.Resources>
+			<Style TargetType="Border">
+				<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<!--  TextBox: disabled or read-only, it shows no line, whose room stays, so the text stays where it is  -->
+	<Style x:Key="TextBox_Default" BasedOn="{StaticResource SharedTextBoxStyle}" TargetType="TextBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="TextBox">
+					<Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+						<Border Name="TextBoxBorder" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+							<ScrollViewer
+								x:Name="PART_ContentHost"
+								Focusable="false"
+								HorizontalScrollBarVisibility="Hidden"
+								VerticalScrollBarVisibility="Hidden" />
+						</Border>
+					</Border>
+					<ControlTemplate.Triggers>
+						<!--  IsKeyboardFocused  -->
+						<Trigger Property="IsKeyboardFocused" Value="true">
+							<Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<MultiTrigger>
+							<!--  MouseOver  -->
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+								<Condition Property="IsReadOnly" Value="False" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+						<!--  IsEnabled: the text in the colour of every disabled text, a disabled label's  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+							<Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="Transparent" />
+						</Trigger>
+						<!--  IsReadOnly  -->
+						<Trigger Property="IsReadOnly" Value="True">
+							<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+							<Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="Transparent" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  PasswordBox  -->
+	<Style x:Key="PasswordBox_Default" BasedOn="{StaticResource SharedTextBoxStyle}" TargetType="PasswordBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="PasswordBox">
+					<Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerRadius_Default}">
+						<Border
+							Name="PasswordBoxBorder"
+							BorderBrush="{TemplateBinding BorderBrush}"
+							BorderThickness="{TemplateBinding BorderThickness}"
+							CornerRadius="{DynamicResource CornerRadius_Default}">
+							<ScrollViewer x:Name="PART_ContentHost" />
+						</Border>
+					</Border>
+					<ControlTemplate.Triggers>
+						<!--  IsKeyboardFocused  -->
+						<Trigger Property="IsKeyboardFocused" Value="true">
+							<Setter TargetName="PasswordBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<MultiTrigger>
+							<!--  MouseOver  -->
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="PasswordBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+						<!--  IsEnabled: no line, whose room stays, so the text stays where it is, in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+							<Setter TargetName="PasswordBoxBorder" Property="BorderBrush" Value="Transparent" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  TextBox - ResultsLog  -->
+	<Style x:Key="TextBoxResultsLog" BasedOn="{StaticResource TextBox_Default}" TargetType="TextBox">
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Top" />
+		<Setter Property="AcceptsReturn" Value="True" />
+		<Setter Property="FontFamily" Value="Consolas" />
+		<Setter Property="TextBlock.LineHeight" Value="Auto" />
+		<Setter Property="MinLines" Value="5" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+		<Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+
+	<!--  TextBox - Number: its digits at the right, at least two standard heights wide, and at the left of its place, not stretched across it  -->
+	<Style x:Key="TextBoxNumber" BasedOn="{StaticResource TextBox_Default}" TargetType="TextBox">
+		<Setter Property="MinWidth" Value="48" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="TextAlignment" Value="Right" />
+	</Style>
+
+	<!--  TextBox - Number in a list: on rows of its own colour, the box has a grey edge, as a check box there does  -->
+	<Style x:Key="TextBoxNumberCell" BasedOn="{StaticResource TextBoxNumber}" TargetType="TextBox">
+		<Setter Property="BorderBrush" Value="{DynamicResource BackgroundDark}" />
+	</Style>
+
+	<!--  TextBox - Cell  -->
+	<Style x:Key="TextBoxCell" BasedOn="{StaticResource TextBox_Default}" TargetType="TextBox">
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Margin" Value="1" />
+		<Setter Property="MinHeight" Value="20" />
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Style.Resources>
+			<Style TargetType="Border">
+				<Setter Property="CornerRadius" Value="0" />
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<Style x:Key="TextBoxRightCell" BasedOn="{StaticResource TextBoxCell}" TargetType="TextBox">
+		<Setter Property="TextAlignment" Value="Right" />
+	</Style>
+
+	<Style x:Key="TextBoxCenterCell" BasedOn="{StaticResource TextBoxCell}" TargetType="TextBox">
+		<Setter Property="TextAlignment" Value="Center" />
+	</Style>
+
+	<!--  TextBlock - Cell  -->
+	<Style x:Key="TextBlockCell" BasedOn="{StaticResource TextBlock_Default}" TargetType="TextBlock">
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Margin" Value="4,0,16,0" />
+	</Style>
+
+	<Style x:Key="TextBlockCellM3" BasedOn="{StaticResource TextBlockCell}" TargetType="TextBlock">
+		<Setter Property="Margin" Value="4,0,4,0" />
+	</Style>
+
+	<Style x:Key="TextBlockCellM3W500" BasedOn="{StaticResource TextBlockCellM3}" TargetType="TextBlock">
+		<Setter Property="MinWidth" Value="500" />
+	</Style>
+
+	<Style x:Key="TextBlockLeftCell" BasedOn="{StaticResource TextBlockCell}" TargetType="TextBlock">
+		<Setter Property="TextAlignment" Value="Left" />
+	</Style>
+
+	<Style x:Key="TextBlockRightCell" BasedOn="{StaticResource TextBlockCell}" TargetType="TextBlock">
+		<Setter Property="TextAlignment" Value="Right" />
+	</Style>
+
+	<Style x:Key="TextBlockCenterCell" BasedOn="{StaticResource TextBlockCell}" TargetType="TextBlock">
+		<Setter Property="TextAlignment" Value="Center" />
+	</Style>
+
+	<!--  CheckBox Template: a 16 box, its tick 8 wide 4 in from its sides  -->
+	<Style x:Key="CheckBox_Default" TargetType="CheckBox">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<!--  The box's edge, ticked or not: the field edge in the light theme and the box's own colour in the dark one  -->
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderCheck}" />
+		<Setter Property="Margin" Value="0,0,4,0" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Control.Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="CheckBox">
+					<StackPanel
+						HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+						VerticalAlignment="{TemplateBinding VerticalAlignment}"
+						Background="Transparent"
+						Orientation="Horizontal">
+						<Border
+							x:Name="checkBoxFace"
+							Width="16"
+							Height="16"
+							Margin="{TemplateBinding Padding}"
+							VerticalAlignment="Center"
+							Background="{DynamicResource BackgroundWhite}"
+							CornerRadius="{DynamicResource CornerRadius_Default}">
+							<Border
+								x:Name="checkBoxBorder"
+								BorderBrush="{TemplateBinding BorderBrush}"
+								BorderThickness="1"
+								CornerRadius="{DynamicResource CornerRadius_Default}">
+								<Grid x:Name="markGrid">
+									<Path
+										x:Name="optionMark"
+										Width="8"
+										Height="8"
+										HorizontalAlignment="Center"
+										VerticalAlignment="Center"
+										Data="{StaticResource TickGeometry}"
+										Fill="{DynamicResource ForegroundBlack}"
+										Opacity="0"
+										Stretch="None" />
+									<Rectangle
+										x:Name="indeterminateMark"
+										Width="8"
+										Height="8"
+										Fill="{DynamicResource ForegroundBlack}"
+										Opacity="0" />
+								</Grid>
+							</Border>
+						</Border>
+						<ContentPresenter
+							x:Name="contentPresenter"
+							Margin="0,0,4,0"
+							VerticalAlignment="Center"
+							Content="{TemplateBinding Content}"
+							ContentStringFormat="{TemplateBinding ContentStringFormat}"
+							ContentTemplate="{TemplateBinding ContentTemplate}"
+							Focusable="False"
+							RecognizesAccessKey="True"
+							SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+					</StackPanel>
+					<!--  Triggers: the edge is a text box's, in the selection colour under the mouse or with the focus  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsChecked" Value="True">
+							<Setter TargetName="optionMark" Property="Opacity" Value="1" />
+							<Setter TargetName="indeterminateMark" Property="Opacity" Value="0" />
+						</Trigger>
+						<Trigger Property="IsChecked" Value="{x:Null}">
+							<Setter TargetName="optionMark" Property="Opacity" Value="0" />
+							<Setter TargetName="indeterminateMark" Property="Opacity" Value="1" />
+						</Trigger>
+						<!--  Disabled: the box and its tick at half strength, the tick and the text then in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="checkBoxFace" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="contentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+						<Trigger Property="IsKeyboardFocused" Value="True">
+							<Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<DataTrigger Binding="{Binding Path=Content, RelativeSource={RelativeSource Mode=TemplatedParent}, Mode=OneTime}" Value="">
+							<Setter TargetName="contentPresenter" Property="Visibility" Value="Collapsed" />
+						</DataTrigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="ImageCell_Default" TargetType="Image">
+		<Setter Property="Margin" Value="4,0,4,0" />
+		<Setter Property="Width" Value="{DynamicResource IconSize}" />
+		<Setter Property="Height" Value="{DynamicResource IconSize}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+	</Style>
+
+	<Style x:Key="ContentControlCell_Default" BasedOn="{StaticResource ContentControl_Default}" TargetType="ContentControl">
+		<Setter Property="Margin" Value="4,0,4,0" />
+		<Setter Property="Width" Value="{DynamicResource IconSize}" />
+		<Setter Property="Height" Value="{DynamicResource IconSize}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+	</Style>
+
+	<!--  CheckBox - Cell: on the field colour, its own, the box has a grey edge, ticked or not, as a text box in a list does, so it does not vanish into the cell  -->
+	<Style x:Key="CheckBoxCell_Default" BasedOn="{StaticResource CheckBox_Default}" TargetType="CheckBox">
+		<Setter Property="BorderBrush" Value="{DynamicResource BackgroundDark}" />
+	</Style>
+
+	<Style x:Key="CheckBoxCell" BasedOn="{StaticResource CheckBoxCell_Default}" TargetType="CheckBox">
+		<Setter Property="Margin" Value="4,0,4,0" />
+		<Setter Property="Padding" Value="0,0,0,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!--  RadioButton: the check box with a round box and a dot  -->
+	<Style x:Key="RadioButton_Default" TargetType="RadioButton">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource BorderCheck}" />
+		<Setter Property="Margin" Value="0,0,4,0" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="RadioButton">
+					<StackPanel
+						HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+						VerticalAlignment="{TemplateBinding VerticalAlignment}"
+						Background="Transparent"
+						Orientation="Horizontal">
+						<Border
+							x:Name="radioButtonFace"
+							Width="16"
+							Height="16"
+							Margin="{TemplateBinding Padding}"
+							VerticalAlignment="Center"
+							Background="{DynamicResource BackgroundWhite}"
+							CornerRadius="8">
+							<Border
+								x:Name="radioButtonBorder"
+								BorderBrush="{TemplateBinding BorderBrush}"
+								BorderThickness="1"
+								CornerRadius="8">
+								<Ellipse
+									x:Name="optionMark"
+									Width="8"
+									Height="8"
+									Fill="{DynamicResource ForegroundBlack}"
+									Opacity="0" />
+							</Border>
+						</Border>
+						<ContentPresenter
+							x:Name="contentPresenter"
+							Margin="0,0,4,0"
+							VerticalAlignment="Center"
+							Content="{TemplateBinding Content}"
+							ContentStringFormat="{TemplateBinding ContentStringFormat}"
+							ContentTemplate="{TemplateBinding ContentTemplate}"
+							Focusable="False"
+							RecognizesAccessKey="True"
+							SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+					</StackPanel>
+					<!--  Triggers: the edge is a text box's, chosen or not, in the selection colour under the mouse or with the focus  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsChecked" Value="True">
+							<Setter TargetName="optionMark" Property="Opacity" Value="1" />
+						</Trigger>
+						<!--  Disabled: the box and its dot at half strength, the dot and the text then in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="radioButtonFace" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="contentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsEnabled" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="radioButtonBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+						<Trigger Property="IsKeyboardFocused" Value="True">
+							<Setter TargetName="radioButtonBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<DataTrigger Binding="{Binding Path=Content, RelativeSource={RelativeSource Mode=TemplatedParent}, Mode=OneTime}" Value="">
+							<Setter TargetName="contentPresenter" Property="Visibility" Value="Collapsed" />
+						</DataTrigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Column Header  -->
+	<Style x:Key="DataGridColumnHeader_Default" TargetType="DataGridColumnHeader">
+		<Setter Property="Padding" Value="4,4,16,4" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="Background" Value="{DynamicResource GradientBrushStyle}" />
+	</Style>
+
+	<Style x:Key="DataGridHeader_Sorting" BasedOn="{StaticResource DataGridColumnHeader_Default}" TargetType="DataGridColumnHeader">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="DataGridColumnHeader">
+					<Grid Background="{TemplateBinding Background}">
+						<!--  Title  -->
+						<ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+						<!--  Sorting Triangle  -->
+						<Path
+							x:Name="SortingIndicator"
+							Width="8"
+							Height="4"
+							Margin="0,0,4,0"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Center"
+							Data="M 4,0 L 0,4 L 8,4 Z"
+							Fill="{DynamicResource ForegroundBlack}"
+							RenderTransformOrigin="0.5,0.5"
+							Visibility="Hidden" />
+					</Grid>
+					<!--  Header Triggers  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="SortDirection" Value="Ascending">
+							<Setter TargetName="SortingIndicator" Property="Visibility" Value="Visible" />
+							<Setter TargetName="SortingIndicator" Property="RenderTransform">
+								<Setter.Value>
+									<ScaleTransform ScaleY="-1" />
+								</Setter.Value>
+							</Setter>
+						</Trigger>
+						<Trigger Property="SortDirection" Value="Descending">
+							<Setter TargetName="SortingIndicator" Property="Visibility" Value="Visible" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="ToggleButton_Default" TargetType="ToggleButton">
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ToggleButton">
+					<Border Margin="0,0,0,1" Background="{TemplateBinding Background}">
+						<ContentPresenter />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Expander  -->
+	<Style x:Key="Expander_Default" TargetType="Expander">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Expander">
+					<StackPanel>
+						<ToggleButton
+							Name="HeaderSite"
+							Height="{DynamicResource StandardHeight}"
+							IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+							Style="{StaticResource ToggleButton_Default}">
+							<DockPanel>
+								<Path
+									Name="ExpandIndicator"
+									Width="16"
+									Height="16"
+									Margin="4,0,4,0"
+									VerticalAlignment="Center"
+									Data="M 6,4 L 10,8 L 6,12"
+									RenderTransformOrigin="0.5,0.5"
+									Stroke="{DynamicResource ForegroundBlack}"
+									StrokeEndLineCap="Round"
+									StrokeLineJoin="Round"
+									StrokeStartLineCap="Round"
+									StrokeThickness="1" />
+								<ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Header}" />
+							</DockPanel>
+						</ToggleButton>
+						<ContentPresenter Name="ExpandSite" Visibility="Collapsed" />
+					</StackPanel>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsExpanded" Value="True">
+							<Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+							<Setter TargetName="ExpandIndicator" Property="RenderTransform">
+								<Setter.Value>
+									<RotateTransform Angle="90" />
+								</Setter.Value>
+							</Setter>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Cell: its text 4 above and below, inside the line between rows, which the cell adds below itself  -->
+	<Style x:Key="DataGridCell_Default" TargetType="DataGridCell">
+		<Setter Property="Padding" Value="0,4,0,4" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="BorderBrush" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="DataGridCell">
+					<Border
+						Padding="{TemplateBinding Padding}"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						SnapsToDevicePixels="True">
+						<ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Triggers>
+			<!--  Selected: in the selection colours of every list, whether the grid has the focus or not, and over a cell style's own background  -->
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Background" Value="{DynamicResource SelectedBackground}" />
+				<Setter Property="Foreground" Value="{DynamicResource SelectedForeground}" />
+				<Setter Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource Self}, Path=Background}" />
+			</Trigger>
+			<!--  A text column without a style of its own: WPF puts its text 2 in, so the cell adds 2 at either side, and the text stands 4 in, as its header’s does  -->
+			<DataTrigger Binding="{Binding Column.(DataGridBoundColumn.ElementStyle), RelativeSource={RelativeSource Self}}" Value="{x:Static DataGridTextColumn.DefaultElementStyle}">
+				<Setter Property="Padding" Value="2,4,2,4" />
+			</DataTrigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--  DataGrid  -->
+	<Style x:Key="DataGrid_Default" TargetType="DataGrid">
+		<Setter Property="Background" Value="{DynamicResource BackgroundWhite}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="ClipToBounds" Value="True" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="CanUserAddRows" Value="False" />
+		<Setter Property="CanUserDeleteRows" Value="False" />
+		<Setter Property="GridLinesVisibility" Value="Horizontal" />
+		<Setter Property="HeadersVisibility" Value="Column" />
+		<Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="VerticalGridLinesBrush" Value="{DynamicResource BackgroundLight}" />
+		<Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+		<!--  The standard template, its content cut to the corners of its Border: the headers, rows and scroll bars follow the rounded shape  -->
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="DataGrid">
+					<Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerRadius_Default}" SnapsToDevicePixels="True">
+						<Border
+							Padding="{TemplateBinding Padding}"
+							BorderBrush="{TemplateBinding BorderBrush}"
+							BorderThickness="{TemplateBinding BorderThickness}"
+							CornerRadius="{DynamicResource CornerRadius_Default}">
+							<ContentControl Style="{StaticResource RoundedContent}">
+								<ScrollViewer x:Name="DG_ScrollViewer" Focusable="False">
+									<ScrollViewer.Template>
+										<ControlTemplate TargetType="ScrollViewer">
+											<Grid>
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="Auto" />
+													<ColumnDefinition Width="*" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+												<Grid.RowDefinitions>
+													<RowDefinition Height="Auto" />
+													<RowDefinition Height="*" />
+													<RowDefinition Height="Auto" />
+												</Grid.RowDefinitions>
+												<Button
+													Width="{Binding CellsPanelHorizontalOffset, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+													Command="{x:Static DataGrid.SelectAllCommand}"
+													Focusable="False"
+													Style="{DynamicResource {ComponentResourceKey ResourceId=DataGridSelectAllButtonStyle, TypeInTargetAssembly={x:Type DataGrid}}}"
+													Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.All}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+												<DataGridColumnHeadersPresenter
+													x:Name="PART_ColumnHeadersPresenter"
+													Grid.Column="1"
+													Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Column}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+												<ScrollContentPresenter
+													x:Name="PART_ScrollContentPresenter"
+													Grid.Row="1"
+													Grid.ColumnSpan="2"
+													CanContentScroll="{TemplateBinding CanContentScroll}" />
+												<ScrollBar
+													x:Name="PART_VerticalScrollBar"
+													Grid.Row="1"
+													Grid.Column="2"
+													Maximum="{TemplateBinding ScrollableHeight}"
+													Orientation="Vertical"
+													ViewportSize="{TemplateBinding ViewportHeight}"
+													Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+													Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+												<Grid Grid.Row="2" Grid.Column="1">
+													<Grid.ColumnDefinitions>
+														<ColumnDefinition Width="{Binding NonFrozenColumnsViewportHorizontalOffset, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+														<ColumnDefinition Width="*" />
+													</Grid.ColumnDefinitions>
+													<ScrollBar
+														x:Name="PART_HorizontalScrollBar"
+														Grid.Column="1"
+														Maximum="{TemplateBinding ScrollableWidth}"
+														Orientation="Horizontal"
+														ViewportSize="{TemplateBinding ViewportWidth}"
+														Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+														Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+												</Grid>
+											</Grid>
+										</ControlTemplate>
+									</ScrollViewer.Template>
+									<ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+								</ScrollViewer>
+							</ContentControl>
+						</Border>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Resources>
+			<!--  Make selected row color of inactive grid as same as active grid.  -->
+			<SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{x:Static SystemColors.HighlightColor}" />
+			<SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{x:Static SystemColors.HighlightTextColor}" />
+			<!--  DataGridColumnHeader  -->
+			<Style BasedOn="{StaticResource DataGridColumnHeader_Default}" TargetType="DataGridColumnHeader" />
+			<!--  DataGridRow  -->
+			<Style TargetType="DataGridRow">
+				<Setter Property="Background" Value="Transparent" />
+			</Style>
+			<!--  DataGridCell  -->
+			<Style BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell" />
+			<!--  CheckBox in a cell  -->
+			<Style BasedOn="{StaticResource CheckBoxCell_Default}" TargetType="CheckBox" />
+			<!--  TextBox in a cell, without a style of its own: on rows of its own colour, the box has a grey edge, as a check box there does  -->
+			<Style BasedOn="{StaticResource TextBox_Default}" TargetType="TextBox">
+				<Setter Property="BorderBrush" Value="{DynamicResource BackgroundDark}" />
+			</Style>
+		</Style.Resources>
+	</Style>
+
+	<!--  Cell HUE Degree Pastel Colours: the default cell, in a light colour of its hue, a dark one when selected  -->
+	<Style x:Key="DataGridCell_D000" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_000L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_000L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_000D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D030" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_030L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_030L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_030D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D060" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_060L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_060L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_060D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D090" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_090L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_090L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_090D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D120" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_120L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_120L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_120D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D150" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_150L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_150L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_150D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D180" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_180L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_180L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_180D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D210" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_210L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_210L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_210D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D240" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_240L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_240L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_240D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D270" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_270L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_270L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_270D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D300" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_300L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_300L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_300D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="DataGridCell_D330" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+		<Setter Property="Background" Value="{DynamicResource SolidColorBrush_330L}" />
+		<Style.Triggers>
+			<Trigger Property="IsSelected" Value="True">
+				<Setter Property="Foreground" Value="{DynamicResource SolidColorBrush_330L}" />
+				<Setter Property="Background" Value="{DynamicResource SolidColorBrush_330D}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<Style x:Key="LabelGrid" TargetType="Label">
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+	</Style>
+
+	<!--  ToolBarPanel  -->
+	<Style x:Key="MainToolBarPanel" TargetType="ToolBarPanel">
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="ClipToBounds" Value="True" />
+	</Style>
+
+	<!--  ToolBar: its items, and after them the overflow button, shown only when some items do not fit  -->
+	<Style x:Key="MainToolBar" TargetType="ToolBar">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="0,0,0,0" />
+		<Setter Property="ToolBar.OverflowMode" Value="AsNeeded" />
+		<Setter Property="ToolBarTray.IsLocked" Value="True" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ToolBar">
+					<DockPanel>
+						<Grid Name="OverflowGrid" DockPanel.Dock="Right">
+							<ToggleButton
+								Name="OverflowButton"
+								ClickMode="Press"
+								FocusVisualStyle="{x:Null}"
+								IsChecked="{Binding IsOverflowOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+								<ToggleButton.Template>
+									<!--  A tool bar button's face, with the drop-down triangle  -->
+									<ControlTemplate TargetType="ToggleButton">
+										<Border
+											Name="OverflowFace"
+											Padding="4"
+											Background="Transparent"
+											CornerRadius="{DynamicResource CornerRadius_Default}">
+											<Path Style="{StaticResource DropDownControlTriangle}" />
+										</Border>
+										<ControlTemplate.Triggers>
+											<Trigger Property="IsMouseOver" Value="True">
+												<Setter TargetName="OverflowFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+											</Trigger>
+											<Trigger Property="IsChecked" Value="True">
+												<Setter TargetName="OverflowFace" Property="Background" Value="{DynamicResource BackgroundDarkPressed}" />
+											</Trigger>
+										</ControlTemplate.Triggers>
+									</ControlTemplate>
+								</ToggleButton.Template>
+							</ToggleButton>
+							<Popup
+								AllowsTransparency="True"
+								Focusable="False"
+								IsOpen="{Binding IsOverflowOpen, RelativeSource={RelativeSource TemplatedParent}}"
+								Placement="Bottom"
+								StaysOpen="False">
+								<Border Padding="4" Style="{StaticResource DropDownPopupBorder}">
+									<ToolBarOverflowPanel
+										Name="PART_ToolBarOverflowPanel"
+										KeyboardNavigation.DirectionalNavigation="Cycle"
+										KeyboardNavigation.TabNavigation="Cycle" />
+								</Border>
+							</Popup>
+						</Grid>
+						<Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+							<ToolBarPanel Name="PART_ToolBarPanel" IsItemsHost="True" />
+						</Border>
+					</DockPanel>
+					<ControlTemplate.Triggers>
+						<!--
+							The button collapses, not its grid: the grid, measured before the items, then measures again when the button
+							shows or hides while the items are measured, so the button takes its room only while items overflow
+						-->
+						<Trigger Property="HasOverflowItems" Value="False">
+							<Setter TargetName="OverflowButton" Property="Visibility" Value="Collapsed" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Separator  -->
+	<Style x:Key="MainSeparator" TargetType="Separator">
+		<Setter Property="Margin" Value="0,4,0,4" />
+		<Setter Property="Focusable" Value="false" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Separator">
+					<Border
+						VerticalAlignment="Stretch"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						SnapsToDevicePixels="true" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  GroupBox  -->
+	<!--
+		Using default style in .NET 4.8 prevents GroupBox control from disposing.
+		Use modified style extracted from:
+		c:\Program Files\Microsoft Visual Studio\2022\Community\DesignTools\SystemThemes\Wpf\aero2.normalcolor.xaml
+		Removed static resource link to "<BorderGapMaskConverter x:Key="BorderGapMaskConverter"/>" from style which caused memory leak.
+	-->
+	<Style x:Key="GroupBox_Default" TargetType="GroupBox">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Margin" Value="4,0,0,4" />
+		<Setter Property="Padding" Value="4,0,4,4" />
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="GroupBox">
+					<!--
+						The frame's dark line at 12, through the middle of the caption's 24, and its light line a line right of and
+						below it; the content below the caption and its padding inside the frame's two lines.
+					-->
+					<Grid>
+						<Grid Margin="0,12,0,0">
+							<Border
+								Margin="1,1,0,0"
+								BorderBrush="{DynamicResource BorderHighlight}"
+								BorderThickness="1"
+								CornerRadius="{DynamicResource CornerRadius_Default}" />
+							<Border
+								Margin="0,0,1,1"
+								BorderBrush="{DynamicResource BorderShadow}"
+								BorderThickness="1"
+								CornerRadius="{DynamicResource CornerRadius_Default}" />
+						</Grid>
+						<StackPanel>
+							<Border
+								Margin="12,0,12,0"
+								HorizontalAlignment="Left"
+								VerticalAlignment="Top"
+								Background="{DynamicResource BackgroundLight}">
+								<ContentPresenter
+									x:Name="HeaderContent"
+									Margin="4"
+									ContentSource="Header" />
+							</Border>
+							<Border BorderThickness="1,0,1,1">
+								<Border BorderThickness="1,0,1,1">
+									<ContentPresenter Margin="{TemplateBinding Padding}" ContentSource="Content" />
+								</Border>
+							</Border>
+						</StackPanel>
+					</Grid>
+					<!--  Disabled: its caption in the colour of every disabled text, as Default.Forms.cs draws it  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="HeaderContent" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--
+		GroupBoxCheck: a group whose caption is a check box, set as its Header, that turns its content on and off. Unticked, the
+		content stays in view, disabled: each control in its own disabled look, the text in the colour of every disabled text and
+		pictures at half strength. The frame is GroupBox_Default’s.
+	-->
+	<Style x:Key="GroupBoxCheck" BasedOn="{StaticResource GroupBox_Default}" TargetType="GroupBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="GroupBox">
+					<!--
+						The content’s own text and pictures, which WPF draws the same enabled or not: off, the text in the colour of
+						every disabled text, as a label’s, and a picture faded, as a button’s.
+					-->
+					<ControlTemplate.Resources>
+						<Style TargetType="TextBlock">
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+						<Style TargetType="Image">
+							<Style.Triggers>
+								<Trigger Property="IsEnabled" Value="False">
+									<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+								</Trigger>
+							</Style.Triggers>
+						</Style>
+					</ControlTemplate.Resources>
+					<Grid>
+						<Grid Margin="0,12,0,0">
+							<Border
+								Margin="1,1,0,0"
+								BorderBrush="{DynamicResource BorderHighlight}"
+								BorderThickness="1"
+								CornerRadius="{DynamicResource CornerRadius_Default}" />
+							<Border
+								Margin="0,0,1,1"
+								BorderBrush="{DynamicResource BorderShadow}"
+								BorderThickness="1"
+								CornerRadius="{DynamicResource CornerRadius_Default}" />
+						</Grid>
+						<StackPanel>
+							<!--
+								The check box, 24 high, through the frame’s line at its middle: its box where a caption’s text starts, and
+								its text ending 4 before the line goes on, as a caption’s does, its own margin after it left out.
+							-->
+							<Border
+								Margin="12,0,12,0"
+								HorizontalAlignment="Left"
+								VerticalAlignment="Top"
+								Background="{DynamicResource BackgroundLight}">
+								<ContentPresenter Margin="0,0,-4,0" ContentSource="Header" />
+							</Border>
+							<Border BorderThickness="1,0,1,1">
+								<Border BorderThickness="1,0,1,1">
+									<ContentPresenter
+										Margin="{TemplateBinding Padding}"
+										ContentSource="Content"
+										IsEnabled="{Binding Header.IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+								</Border>
+							</Border>
+						</StackPanel>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ComboBox Style  -->
+	<Style x:Key="ComboBox_Style" TargetType="ComboBox">
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
+		<Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+		<Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle_Default}" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Margin" Value="4" />
+	</Style>
+
+	<!--  ComboBox ContentPresenter  -->
+	<Style x:Key="ComboBoxContentPresenter" TargetType="ContentPresenter">
+		<Setter Property="Margin" Value="0,0,4,0" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="IsHitTestVisible" Value="False" />
+	</Style>
+
+	<!--  ComboBox face: the button that opens the list, showing what its ComboBox gives it  -->
+	<Style x:Key="ComboBoxFace" TargetType="ToggleButton">
+		<Setter Property="ClickMode" Value="Press" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ToggleButton">
+					<!--  The face with its line, and the selected item and triangle over it, so the face and the line can fade alone  -->
+					<Grid>
+						<Border Name="DropDownControlFace" Style="{StaticResource DropDownControlFace}">
+							<Border Name="DropDownControlBorder" Style="{StaticResource DropDownControlBorder}" />
+						</Border>
+						<Border Style="{StaticResource DropDownControlBorder}">
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition />
+									<ColumnDefinition Width="16" />
+								</Grid.ColumnDefinitions>
+								<!--  What the drop-down shows: its chosen item or its text  -->
+								<ContentPresenter Name="ContentSite" Style="{StaticResource ComboBoxContentPresenter}" />
+								<!--  Triangle  -->
+								<Path Name="DropDownControlTriangle" Style="{StaticResource DropDownControlTriangle}" />
+							</Grid>
+						</Border>
+					</Grid>
+					<!--  Triggers  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="DropDownControlFace" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<!--  Disabled: the face and triangle at half strength, the selected item's text in the colour of every disabled text  -->
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="DropDownControlFace" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="DropDownControlTriangle" Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							<Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+						<!--  Nothing to show: only the triangle, with no room kept for text  -->
+						<Trigger Property="Content" Value="">
+							<Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed" />
+						</Trigger>
+						<!--
+							Tagged “Editable” by a ComboBox template that holds a text box, as ComboBox_Default’s does for an editable
+							ComboBox: a text box with a drop-down, in shared text box colours, its text box instead of the selected item. Not
+							from IsEditable itself: a Static or Dynamic drop-down has no text box and may be editable too, such as a list of
+							check boxes whose face shows the text its code writes.
+						-->
+						<Trigger Property="Tag" Value="Editable">
+							<Setter TargetName="DropDownControlFace" Property="Background" Value="{DynamicResource BackgroundWhite}" />
+							<Setter TargetName="DropDownControlBorder" Property="BorderBrush" Value="{DynamicResource BorderCheck}" />
+							<Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+						</Trigger>
+						<!--  An editable ComboBox's edge under the mouse, as a text box's  -->
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="Tag" Value="Editable" />
+								<Condition Property="IsMouseOver" Value="True" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="DropDownControlBorder" Property="BorderBrush" Value="{DynamicResource BackgroundDarkSelected}" />
+						</MultiTrigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ComboBoxItem  -->
+	<Style x:Key="ComboBoxItem_Default" TargetType="ComboBoxItem">
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ComboBoxItem">
+					<Border
+						Name="ComboBoxItemBorder"
+						Padding="4"
+						CornerRadius="{DynamicResource CornerRadius_Default}"
+						SnapsToDevicePixels="True">
+						<ContentPresenter />
+					</Border>
+					<!--  Highlighted by the keyboard or the mouse, which the drop-down list moves together  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsHighlighted" Value="True">
+							<Setter TargetName="ComboBoxItemBorder" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ComboBox  -->
+	<Style x:Key="ComboBox_Default" BasedOn="{StaticResource ComboBox_Style}" TargetType="ComboBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ComboBox">
+					<StackPanel>
+						<Grid>
+							<!--  The face, showing the chosen item as the list shows it  -->
+							<ToggleButton
+								Name="ToggleButton"
+								Content="{TemplateBinding SelectionBoxItem}"
+								ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+								ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+								ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+								Foreground="{TemplateBinding Foreground}"
+								IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+								Style="{StaticResource ComboBoxFace}" />
+							<!--  Text box of an editable ComboBox, over the selected item inside the line and clear of the room and the triangle: its text 4 inside the line and 4 before the triangle's column, its padding and its text view's own 2 at either side  -->
+							<Grid Margin="1">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition />
+									<ColumnDefinition Width="20" />
+								</Grid.ColumnDefinitions>
+								<TextBox
+									x:Name="PART_EditableTextBox"
+									Padding="2,0"
+									VerticalAlignment="Center"
+									VerticalContentAlignment="Center"
+									Background="Transparent"
+									BorderThickness="0"
+									CaretBrush="{TemplateBinding Foreground}"
+									Foreground="{TemplateBinding Foreground}"
+									IsReadOnly="{Binding Path=IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}"
+									Style="{x:Null}"
+									Visibility="Collapsed">
+									<!--  WPF's own text box template, without the fade it gives a disabled box  -->
+									<TextBox.Template>
+										<ControlTemplate TargetType="TextBox">
+											<Border
+												Background="{TemplateBinding Background}"
+												BorderBrush="{TemplateBinding BorderBrush}"
+												BorderThickness="{TemplateBinding BorderThickness}"
+												SnapsToDevicePixels="True">
+												<ScrollViewer
+													x:Name="PART_ContentHost"
+													Focusable="False"
+													HorizontalScrollBarVisibility="Hidden"
+													VerticalScrollBarVisibility="Hidden" />
+											</Border>
+										</ControlTemplate>
+									</TextBox.Template>
+								</TextBox>
+							</Grid>
+						</Grid>
+						<!--  DropDown popup settings  -->
+						<Popup Name="Popup" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+							<Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Style="{StaticResource DropDownPopupBorder}">
+								<ContentControl Style="{StaticResource RoundedContent}">
+									<ScrollViewer>
+										<Border Style="{StaticResource DropDownItemsBorder}">
+											<ItemsPresenter />
+										</Border>
+									</ScrollViewer>
+								</ContentControl>
+							</Border>
+						</Popup>
+					</StackPanel>
+					<!--  Triggers  -->
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="PART_EditableTextBox" Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+						</Trigger>
+						<!--  Editable: its text box shown, and its face tagged to look like a text box  -->
+						<Trigger Property="IsEditable" Value="True">
+							<Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+							<Setter TargetName="ToggleButton" Property="Tag" Value="Editable" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ComboBox Static - Text="Value" or Text=""  -->
+	<Style x:Key="ComboBox_Static" BasedOn="{StaticResource ComboBox_Style}" TargetType="ComboBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ComboBox">
+					<StackPanel>
+						<!--  The face, showing the text the drop-down had when it was set up, whatever is chosen later  -->
+						<ToggleButton
+							Name="ToggleButton"
+							Content="{Binding Path=Text, Mode=OneTime, RelativeSource={RelativeSource TemplatedParent}}"
+							Foreground="{TemplateBinding Foreground}"
+							IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+							Style="{StaticResource ComboBoxFace}" />
+						<!--  DropDown popup settings  -->
+						<Popup Name="Popup" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+							<Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Style="{StaticResource DropDownPopupBorder}">
+								<ContentControl Style="{StaticResource RoundedContent}">
+									<ScrollViewer>
+										<Border Style="{StaticResource DropDownItemsBorder}">
+											<ItemsPresenter />
+										</Border>
+									</ScrollViewer>
+								</ContentControl>
+							</Border>
+						</Popup>
+					</StackPanel>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  ComboBox Dynamic - Text="Value" or Text=""  -->
+	<Style x:Key="ComboBox_Dynamic" BasedOn="{StaticResource ComboBox_Style}" TargetType="ComboBox">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ComboBox">
+					<StackPanel>
+						<!--  The face, showing the drop-down’s text, which changes with the chosen item  -->
+						<ToggleButton
+							Name="ToggleButton"
+							Content="{TemplateBinding Text}"
+							Foreground="{TemplateBinding Foreground}"
+							IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+							Style="{StaticResource ComboBoxFace}" />
+						<!--  DropDown popup settings  -->
+						<Popup Name="Popup" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+							<Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Style="{StaticResource DropDownPopupBorder}">
+								<ContentControl Style="{StaticResource RoundedContent}">
+									<ScrollViewer>
+										<Border Style="{StaticResource DropDownItemsBorder}">
+											<ItemsPresenter />
+										</Border>
+									</ScrollViewer>
+								</ContentControl>
+							</Border>
+						</Popup>
+					</StackPanel>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Style for icons: smooth shapes, not letters set on whole pixels  -->
+	<Style x:Key="IconTextStyle" TargetType="TextBlock">
+		<Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+		<Setter Property="FontSize" Value="{DynamicResource IconSize}" />
+		<Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+		<Setter Property="LineHeight" Value="Auto" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="0,0,4,0" />
+	</Style>
+
+	<Style x:Key="IconEmojiTextStyle" BasedOn="{StaticResource IconTextStyle}" TargetType="TextBlock">
+		<Setter Property="FontFamily" Value="Segoe UI Emoji" />
+	</Style>
+
+	<!--  ScrollBar: the layout of the system scroll bar, painted with the theme colours  -->
+	<Style x:Key="ScrollBarLineButton" TargetType="RepeatButton">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="Foreground" Value="{DynamicResource ForegroundGray}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="RepeatButton">
+					<Border Name="LineButtonBorder" Background="Transparent">
+						<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="LineButtonBorder" Property="Background" Value="{DynamicResource BackgroundDark}" />
+							<Setter Property="Foreground" Value="{DynamicResource ForegroundBlack}" />
+						</Trigger>
+						<Trigger Property="IsPressed" Value="True">
+							<Setter TargetName="LineButtonBorder" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="ScrollBarPageButton" TargetType="RepeatButton">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="RepeatButton">
+					<Border Background="Transparent" />
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="ScrollBarThumb" TargetType="Thumb">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Focusable" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Thumb">
+					<Border
+						Name="ThumbBorder"
+						Margin="1"
+						Background="{DynamicResource BorderDark}"
+						CornerRadius="{DynamicResource CornerRadius_Default}" />
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource BackgroundDarkSelected}" />
+						</Trigger>
+						<Trigger Property="IsDragging" Value="True">
+							<Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource ForegroundGray}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<ControlTemplate x:Key="ScrollBarVertical_Template" TargetType="ScrollBar">
+		<Grid Background="{TemplateBinding Background}">
+			<Grid.RowDefinitions>
+				<RowDefinition MaxHeight="{DynamicResource {x:Static SystemParameters.VerticalScrollBarButtonHeightKey}}" />
+				<RowDefinition Height="0.00001*" />
+				<RowDefinition MaxHeight="{DynamicResource {x:Static SystemParameters.VerticalScrollBarButtonHeightKey}}" />
+			</Grid.RowDefinitions>
+			<RepeatButton
+				Grid.Row="0"
+				Command="ScrollBar.LineUpCommand"
+				Style="{StaticResource ScrollBarLineButton}">
+				<Path Data="M 0,4 L 4,0 L 8,4 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+			</RepeatButton>
+			<Track
+				Name="PART_Track"
+				Grid.Row="1"
+				IsDirectionReversed="True">
+				<Track.DecreaseRepeatButton>
+					<RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollBarPageButton}" />
+				</Track.DecreaseRepeatButton>
+				<Track.Thumb>
+					<Thumb Style="{StaticResource ScrollBarThumb}" />
+				</Track.Thumb>
+				<Track.IncreaseRepeatButton>
+					<RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollBarPageButton}" />
+				</Track.IncreaseRepeatButton>
+			</Track>
+			<RepeatButton
+				Grid.Row="2"
+				Command="ScrollBar.LineDownCommand"
+				Style="{StaticResource ScrollBarLineButton}">
+				<Path Data="M 0,0 L 8,0 L 4,4 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+			</RepeatButton>
+		</Grid>
+	</ControlTemplate>
+
+	<ControlTemplate x:Key="ScrollBarHorizontal_Template" TargetType="ScrollBar">
+		<Grid Background="{TemplateBinding Background}">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition MaxWidth="{DynamicResource {x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}}" />
+				<ColumnDefinition Width="0.00001*" />
+				<ColumnDefinition MaxWidth="{DynamicResource {x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}}" />
+			</Grid.ColumnDefinitions>
+			<RepeatButton
+				Grid.Column="0"
+				Command="ScrollBar.LineLeftCommand"
+				Style="{StaticResource ScrollBarLineButton}">
+				<Path Data="M 4,0 L 0,4 L 4,8 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+			</RepeatButton>
+			<Track
+				Name="PART_Track"
+				Grid.Column="1"
+				IsDirectionReversed="False">
+				<Track.DecreaseRepeatButton>
+					<RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollBarPageButton}" />
+				</Track.DecreaseRepeatButton>
+				<Track.Thumb>
+					<Thumb Style="{StaticResource ScrollBarThumb}" />
+				</Track.Thumb>
+				<Track.IncreaseRepeatButton>
+					<RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollBarPageButton}" />
+				</Track.IncreaseRepeatButton>
+			</Track>
+			<RepeatButton
+				Grid.Column="2"
+				Command="ScrollBar.LineRightCommand"
+				Style="{StaticResource ScrollBarLineButton}">
+				<Path Data="M 0,0 L 4,4 L 0,8 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}" />
+			</RepeatButton>
+		</Grid>
+	</ControlTemplate>
+
+	<Style x:Key="ScrollBar_Default" TargetType="ScrollBar">
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="OverridesDefaultStyle" Value="True" />
+		<Setter Property="Background" Value="{DynamicResource BackgroundLight}" />
+		<Style.Triggers>
+			<Trigger Property="Orientation" Value="Horizontal">
+				<Setter Property="Height" Value="{DynamicResource {x:Static SystemParameters.HorizontalScrollBarHeightKey}}" />
+				<Setter Property="Template" Value="{StaticResource ScrollBarHorizontal_Template}" />
+			</Trigger>
+			<Trigger Property="Orientation" Value="Vertical">
+				<Setter Property="Width" Value="{DynamicResource {x:Static SystemParameters.VerticalScrollBarWidthKey}}" />
+				<Setter Property="Template" Value="{StaticResource ScrollBarVertical_Template}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
+	<!--  ScrollViewer: WPF's own layout, the corner between its two scroll bars in the scroll bars' colour, where WPF paints it in the Windows face colour  -->
+	<Style x:Key="ScrollViewer_Default" TargetType="ScrollViewer">
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="ScrollViewer">
+					<Grid Background="{TemplateBinding Background}">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
+						</Grid.RowDefinitions>
+						<Rectangle
+							x:Name="Corner"
+							Grid.Row="1"
+							Grid.Column="1"
+							Fill="{Binding Background, ElementName=PART_VerticalScrollBar}" />
+						<ScrollContentPresenter
+							x:Name="PART_ScrollContentPresenter"
+							Margin="{TemplateBinding Padding}"
+							CanContentScroll="{TemplateBinding CanContentScroll}"
+							Content="{TemplateBinding Content}"
+							ContentTemplate="{TemplateBinding ContentTemplate}" />
+						<ScrollBar
+							x:Name="PART_VerticalScrollBar"
+							Grid.Column="1"
+							AutomationProperties.AutomationId="VerticalScrollBar"
+							Cursor="Arrow"
+							Maximum="{TemplateBinding ScrollableHeight}"
+							Minimum="0"
+							ViewportSize="{TemplateBinding ViewportHeight}"
+							Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+							Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+						<ScrollBar
+							x:Name="PART_HorizontalScrollBar"
+							Grid.Row="1"
+							AutomationProperties.AutomationId="HorizontalScrollBar"
+							Cursor="Arrow"
+							Maximum="{TemplateBinding ScrollableWidth}"
+							Minimum="0"
+							Orientation="Horizontal"
+							ViewportSize="{TemplateBinding ViewportWidth}"
+							Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+							Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  Default Styles  -->
+	<Style BasedOn="{StaticResource Window_Default}" TargetType="Window" />
+	<Style BasedOn="{StaticResource UserControl_Default}" TargetType="UserControl" />
+	<Style BasedOn="{StaticResource GroupBox_Default}" TargetType="GroupBox" />
+	<Style BasedOn="{StaticResource DataGrid_Default}" TargetType="DataGrid" />
+	<Style BasedOn="{StaticResource PasswordBox_Default}" TargetType="PasswordBox" />
+	<Style BasedOn="{StaticResource TextBox_Default}" TargetType="TextBox" />
+	<Style BasedOn="{StaticResource ComboBox_Default}" TargetType="ComboBox" />
+	<Style BasedOn="{StaticResource Button_Default}" TargetType="Button" />
+	<Style BasedOn="{StaticResource CheckBox_Default}" TargetType="CheckBox" />
+	<Style BasedOn="{StaticResource RadioButton_Default}" TargetType="RadioButton" />
+	<Style BasedOn="{StaticResource MenuItem_Default}" TargetType="MenuItem" />
+	<Style BasedOn="{StaticResource MenuBar_Default}" TargetType="Menu" />
+	<Style BasedOn="{StaticResource ContextMenu_Default}" TargetType="ContextMenu" />
+	<Style BasedOn="{StaticResource ToolTip_Default}" TargetType="ToolTip" />
+	<Style BasedOn="{StaticResource Expander_Default}" TargetType="Expander" />
+	<Style BasedOn="{StaticResource Label_Default}" TargetType="Label" />
+	<Style BasedOn="{StaticResource ContentControl_Default}" TargetType="ContentControl" />
+	<Style BasedOn="{StaticResource StatusBar_Default}" TargetType="StatusBar" />
+	<Style BasedOn="{StaticResource ScrollBar_Default}" TargetType="ScrollBar" />
+	<Style BasedOn="{StaticResource ScrollViewer_Default}" TargetType="ScrollViewer" />
+	<Style BasedOn="{StaticResource Slider_Default}" TargetType="Slider" />
+	<Style BasedOn="{StaticResource ProgressBar_Default}" TargetType="ProgressBar" />
+	<Style BasedOn="{StaticResource ComboBoxItem_Default}" TargetType="ComboBoxItem" />
+	<Style BasedOn="{StaticResource ListBox_Default}" TargetType="ListBox" />
+	<Style BasedOn="{StaticResource ListBoxItem_Default}" TargetType="ListBoxItem" />
+
+	<!--  TabControl_Default style is making control to fail garbage collection (leak memory)  -->
+	<Style BasedOn="{StaticResource TabControl_Default}" TargetType="TabControl" />
+
+</ResourceDictionary>

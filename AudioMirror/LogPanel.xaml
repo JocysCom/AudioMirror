@@ -1,0 +1,56 @@
+<UserControl
+	x:Class="JocysCom.AudioMirror.LogPanel"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<!-- The theme’s controls keep 4 round them. -->
+	<DockPanel Margin="4">
+		<DockPanel DockPanel.Dock="Top">
+			<CheckBox
+				x:Name="KeepCheckBox"
+				Checked="CheckBox_Changed"
+				Content="_Keep a log"
+				Unchecked="CheckBox_Changed" />
+			<Button
+				x:Name="ClearButton"
+				Click="ClearButton_Click"
+				Content="C_lear"
+				DockPanel.Dock="Right" />
+			<TextBlock
+				Margin="12,4,4,4"
+				VerticalAlignment="Center"
+				Text="Keys, codes, links and network addresses are left out. If Audio Mirror crashes, it saves the log and the error in the folder below."
+				TextWrapping="Wrap" />
+		</DockPanel>
+		<!-- The files of what is kept above. Their folder’s path can be selected and copied. -->
+		<DockPanel DockPanel.Dock="Top">
+			<CheckBox
+				x:Name="SaveCheckBox"
+				Checked="CheckBox_Changed"
+				Content="Save the log to _files in"
+				IsEnabled="{Binding IsChecked, ElementName=KeepCheckBox}"
+				Unchecked="CheckBox_Changed" />
+			<Button
+				x:Name="OpenButton"
+				Click="OpenButton_Click"
+				Content="_Open folder"
+				DockPanel.Dock="Right" />
+			<Button
+				x:Name="BrowseButton"
+				Click="BrowseButton_Click"
+				Content="_Browse…"
+				DockPanel.Dock="Right" />
+			<TextBox
+				x:Name="FolderBox"
+				HorizontalAlignment="Stretch"
+				AutomationProperties.Name="Folder of the log’s files"
+				IsReadOnly="True" />
+		</DockPanel>
+		<!-- Without undo, which would keep the lines cleared. -->
+		<TextBox
+			x:Name="LogBox"
+			AutomationProperties.Name="Log"
+			IsReadOnly="True"
+			IsUndoEnabled="False"
+			Style="{DynamicResource TextBoxResultsLog}" />
+	</DockPanel>
+</UserControl>

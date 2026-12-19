@@ -1,0 +1,694 @@
+<Window
+	x:Class="JocysCom.AudioMirror.MainWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:jc="clr-namespace:JocysCom.ClassLibrary.Controls"
+	xmlns:local="clr-namespace:JocysCom.AudioMirror"
+	Title="Jocys.com Audio Mirror"
+	Width="1280"
+	Height="780"
+	MinWidth="1120"
+	MinHeight="550"
+	Activated="Window_Activated"
+	FontFamily="{DynamicResource {x:Static SystemFonts.MessageFontFamilyKey}}"
+	FontSize="{DynamicResource {x:Static SystemFonts.MessageFontSizeKey}}"
+	Icon="App.ico"
+	Style="{DynamicResource Window_Default}"
+	WindowStartupLocation="CenterScreen">
+	<!--
+		At its smallest, the window still shows every column of the device list, with room for a name’s start beside a scroll
+		bar, and the list’s header with one row above everything for listening in browsers.
+		The sizes here are for Windows’ usual text: FitText gives the window and the list’s columns the room that a larger or smaller
+		font needs.
+	-->
+	<!--
+		The device list’s headers and cells.
+		A column’s header and its cells show the column’s help. The theme keeps its header and cell styles inside its grid style,
+		where these could not find them by type, so they start from the theme’s named styles.
+		The cells’ bindings name their UpdateSourceTrigger: in a grid cell the default waits for the row’s edit to be committed,
+		which never happens in this read-only grid, so a choice would never reach the row.
+	-->
+	<Window.Resources>
+		<Style x:Key="ListHeaderStyle" BasedOn="{StaticResource DataGridColumnHeader_Default}" TargetType="DataGridColumnHeader">
+			<EventSetter Event="MouseEnter" Handler="GridPart_MouseEnter" />
+			<EventSetter Event="MouseLeave" Handler="GridPart_MouseLeave" />
+		</Style>
+		<Style x:Key="ListCellStyle" BasedOn="{StaticResource DataGridCell_Default}" TargetType="DataGridCell">
+			<EventSetter Event="MouseEnter" Handler="GridPart_MouseEnter" />
+			<EventSetter Event="MouseLeave" Handler="GridPart_MouseLeave" />
+		</Style>
+		<DataTemplate x:Key="StatusCellTemplate">
+			<!-- As wide as its column, whichever status it shows. -->
+			<ComboBox
+				Margin="4,0"
+				HorizontalAlignment="Stretch"
+				AutomationProperties.HelpText="{Binding Problem}"
+				AutomationProperties.Name="{Binding Name, StringFormat='Status of {0}'}"
+				ItemsSource="{Binding Choices}"
+				SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged}">
+				<ComboBox.ItemTemplate>
+					<!-- A silent source is a source too. -->
+					<DataTemplate>
+						<TextBlock x:Name="Text" Text="{Binding}" />
+						<DataTemplate.Triggers>
+							<DataTrigger Binding="{Binding}" Value="Silent">
+								<Setter TargetName="Text" Property="Text" Value="Source (∅)" />
+							</DataTrigger>
+						</DataTemplate.Triggers>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+				<!--
+					The theme’s green for the source, heard or silent, yellow for an enabled device and red for a device with a problem;
+					grey for a disabled one.
+				-->
+				<ComboBox.Style>
+					<Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding Status}" Value="Source">
+								<Setter Property="local:DropDownFace.Background" Value="{DynamicResource ColorActive}" />
+							</DataTrigger>
+							<DataTrigger Binding="{Binding Status}" Value="Silent">
+								<Setter Property="local:DropDownFace.Background" Value="{DynamicResource ColorActive}" />
+							</DataTrigger>
+							<DataTrigger Binding="{Binding Status}" Value="Enabled">
+								<Setter Property="local:DropDownFace.Background" Value="{DynamicResource ColorOver}" />
+							</DataTrigger>
+							<DataTrigger Binding="{Binding HasProblem}" Value="True">
+								<Setter Property="local:DropDownFace.Background" Value="{DynamicResource ColorRecord}" />
+							</DataTrigger>
+							<!-- A listener that is away keeps its status for when it comes back: only Forget works in its row. -->
+							<DataTrigger Binding="{Binding IsAway}" Value="True">
+								<Setter Property="IsEnabled" Value="False" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</ComboBox.Style>
+			</ComboBox>
+		</DataTemplate>
+		<DataTemplate x:Key="NameCellTemplate">
+			<!--
+				After the name, an icon while the device does not play though it should: the info panel says why, with the same icon. A
+				name too long for the column ends in dots before the icon, and shows in full on a tooltip: only then, as the code decides
+				when the tooltip would open. Greyed while a listener is away.
+			-->
+			<DockPanel HorizontalAlignment="Left">
+				<ContentControl
+					x:Name="ErrorIcon"
+					Content="{StaticResource Icon_Error}"
+					DockPanel.Dock="Right"
+					Focusable="False"
+					Style="{DynamicResource ContentControlCell_Default}"
+					Visibility="Collapsed" />
+				<ContentControl
+					x:Name="WarningIcon"
+					Content="{StaticResource Icon_Warning}"
+					DockPanel.Dock="Right"
+					Focusable="False"
+					Style="{DynamicResource ContentControlCell_Default}"
+					Visibility="Collapsed" />
+				<TextBlock
+					x:Name="NameText"
+					Margin="2,0"
+					Text="{Binding Name}"
+					TextTrimming="CharacterEllipsis"
+					ToolTip="{Binding Name}"
+					ToolTipOpening="NameText_ToolTipOpening" />
+			</DockPanel>
+			<DataTemplate.Triggers>
+				<DataTrigger Binding="{Binding ProblemImage}" Value="Error">
+					<Setter TargetName="ErrorIcon" Property="Visibility" Value="Visible" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding ProblemImage}" Value="Warning">
+					<Setter TargetName="WarningIcon" Property="Visibility" Value="Visible" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding IsAway}" Value="True">
+					<Setter TargetName="NameText" Property="Foreground" Value="{DynamicResource ForegroundDisabled}" />
+				</DataTrigger>
+			</DataTemplate.Triggers>
+		</DataTemplate>
+		<DataTemplate x:Key="LagCellTemplate">
+			<DockPanel x:Name="LagPanel">
+				<!-- Opens the window that measures the device’s lag. Its icon, as the speaker’s in the list, is drawn smooth, as a picture. -->
+				<Button
+					Margin="4,0"
+					AutomationProperties.Name="{Binding Name, StringFormat='Measure the lag of {0}'}"
+					Click="MeasureButton_Click"
+					Content="&#xE916;"
+					FontFamily="Segoe MDL2 Assets"
+					TextBlock.LineHeight="Auto"
+					TextOptions.TextFormattingMode="Ideal" />
+				<!--
+					Measured, or typed. Cleared, the device is not lined up, and its delay is the user’s to set.
+					The window gives the row what is typed here, and in the Delay box, a second after the last key, or at once on Enter or
+					on leaving the box. Escape puts the row’s number back.
+				-->
+				<TextBox
+					x:Name="LagTextBox"
+					Width="{local:Em 4}"
+					Margin="4,0"
+					AutomationProperties.Name="{Binding Name, StringFormat='Lag of {0}, in milliseconds'}"
+					KeyDown="ListNumberBox_KeyDown"
+					LostFocus="NumberBox_LostFocus"
+					Style="{DynamicResource TextBoxNumberCell}"
+					Text="{Binding LagMilliseconds, UpdateSourceTrigger=Explicit, TargetNullValue=''}"
+					TextChanged="ListNumberBox_TextChanged" />
+			</DockPanel>
+			<DataTemplate.Triggers>
+				<!-- A listener that is away is measured once it is back. -->
+				<DataTrigger Binding="{Binding IsAway}" Value="True">
+					<Setter TargetName="LagPanel" Property="IsEnabled" Value="False" />
+				</DataTrigger>
+			</DataTemplate.Triggers>
+		</DataTemplate>
+		<DataTemplate x:Key="DelayCellTemplate">
+			<!-- While the device has a lag, Audio Mirror sets its delay to line it up with the others. -->
+			<TextBox
+				x:Name="DelayTextBox"
+				Width="{local:Em 4}"
+				Margin="4,0"
+				AutomationProperties.Name="{Binding Name, StringFormat='Delay of {0}, in milliseconds'}"
+				IsReadOnly="True"
+				KeyDown="ListNumberBox_KeyDown"
+				LostFocus="NumberBox_LostFocus"
+				Style="{DynamicResource TextBoxNumberCell}"
+				Text="{Binding DelayMilliseconds, UpdateSourceTrigger=Explicit}"
+				TextChanged="ListNumberBox_TextChanged" />
+			<DataTemplate.Triggers>
+				<DataTrigger Binding="{Binding LagMilliseconds}" Value="{x:Null}">
+					<Setter TargetName="DelayTextBox" Property="IsReadOnly" Value="False" />
+				</DataTrigger>
+				<!-- The source plays first, so it has nothing to delay. -->
+				<DataTrigger Binding="{Binding IsSource}" Value="True">
+					<Setter TargetName="DelayTextBox" Property="Visibility" Value="Hidden" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding IsAway}" Value="True">
+					<Setter TargetName="DelayTextBox" Property="IsEnabled" Value="False" />
+				</DataTrigger>
+			</DataTemplate.Triggers>
+		</DataTemplate>
+		<DataTemplate x:Key="SyncCellTemplate">
+			<!--
+				How long after the picture the row is heard: on the theme’s green while too close to notice, on its red while not, and
+				empty and faded while not known, as a player’s box is while the player is not found.
+			-->
+			<TextBox
+				x:Name="SyncTextBox"
+				Width="{local:Em 4}"
+				Margin="4,0"
+				AutomationProperties.Name="{Binding Name, StringFormat='Sync of {0}, in milliseconds'}"
+				IsReadOnly="True"
+				Text="{Binding Sync, Mode=OneWay}">
+				<TextBox.Style>
+					<!-- Black text on the light colours in either theme, as on the status drop-downs. -->
+					<Style BasedOn="{StaticResource TextBoxNumberCell}" TargetType="TextBox">
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding InSync}" Value="True">
+								<Setter Property="Background" Value="{DynamicResource ColorActive}" />
+								<Setter Property="Foreground" Value="Black" />
+							</DataTrigger>
+							<DataTrigger Binding="{Binding InSync}" Value="False">
+								<Setter Property="Background" Value="{DynamicResource ColorRecord}" />
+								<Setter Property="Foreground" Value="Black" />
+							</DataTrigger>
+							<DataTrigger Binding="{Binding InSync}" Value="{x:Null}">
+								<Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</TextBox.Style>
+			</TextBox>
+		</DataTemplate>
+	</Window.Resources>
+	<Grid>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<!-- What the control the mouse rests on does or what its value means; what the program does while the mouse is elsewhere. -->
+		<jc:InfoControl x:Name="InfoPanel" />
+		<!-- The theme’s controls keep 8 between them, from their own margins and padding; 4 more inside the window’s edge makes 8 there too. -->
+		<Grid Grid.Row="1" Margin="4">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="*" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
+			<TabControl Margin="4">
+				<!--
+					The dot before the tab’s name is the theme’s green while the source alone plays, its yellow while a device or listener
+					plays the source’s sound too, and grey without a source; code colours it. The header has the tab’s help: to the mouse, a
+					tab is its whole page too.
+				-->
+				<TabItem AutomationProperties.Name="Devices">
+					<TabItem.Header>
+						<StackPanel x:Name="DevicesHeader" Background="Transparent" Orientation="Horizontal">
+							<ContentControl>
+								<Ellipse
+									x:Name="DevicesDot"
+									Width="{local:Em 1.17}"
+									Height="{local:Em 1.17}"
+									Fill="{DynamicResource ColorInactive}" />
+							</ContentControl>
+							<Label Content="Devices" />
+						</StackPanel>
+					</TabItem.Header>
+					<!-- As inside the window: 4 inside the page’s edge and the controls’ own 4 make 8 there. -->
+					<DockPanel Margin="4">
+						<!-- Whether browsers on the local network may listen, over Wi-Fi or a cable, and how they join. -->
+						<local:NetworkPanel x:Name="NetworkPanel" DockPanel.Dock="Bottom" />
+						<!-- The source the lags recommend: the slowest playing device, which every other can be lined up with. -->
+						<Label
+							x:Name="RecommendedSourceLabel"
+							Margin="4"
+							DockPanel.Dock="Bottom"
+							Visibility="Collapsed">
+							<TextBlock x:Name="RecommendedSourceText" TextWrapping="Wrap" />
+						</Label>
+						<!--
+							Every playback device, the source among them, then every listener, greyed while it is away: what Audio Mirror does
+							with it, and how it plays. While Audio Mirror runs, the source’s sound plays on every enabled one: the statuses
+							alone decide it. What a row does not have, such as a listener’s volume, leaves its cell empty.
+						-->
+						<DataGrid
+							x:Name="DevicesGrid"
+							Margin="4"
+							AutomationProperties.Name="Devices"
+							AutoGenerateColumns="False"
+							CanUserResizeColumns="False"
+							CellStyle="{StaticResource ListCellStyle}"
+							ColumnHeaderStyle="{StaticResource ListHeaderStyle}"
+							IsReadOnly="True"
+							SelectionMode="Single">
+							<DataGrid.Columns>
+								<DataGridTemplateColumn
+									x:Name="StatusColumn"
+									Width="100"
+									MinWidth="100"
+									CellTemplate="{StaticResource StatusCellTemplate}"
+									Header="Status" />
+								<!--
+									The name’s column takes what the others leave, and keeps room for a name’s start: in a window too narrow for
+									every column, the list scrolls instead. Every other column has a fixed width, with room for its header and
+									its widest content: one sized by its content stays as narrow as its header when the list is shown before any
+									device is in it. Without the same least width, a list too narrow would squeeze it. No column’s edge can be
+									dragged: the name’s column, filling the rest, would have no width to take from the others or give them.
+								-->
+								<DataGridTemplateColumn
+									x:Name="DeviceColumn"
+									Width="*"
+									MinWidth="92"
+									CellTemplate="{StaticResource NameCellTemplate}"
+									Header="Device" />
+								<DataGridTemplateColumn
+									x:Name="VolumeColumn"
+									Width="184"
+									MinWidth="184"
+									Header="Volume">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<DockPanel x:Name="VolumePanel">
+												<!-- Mutes and unmutes, as the speaker button beside Windows’ volume sliders does: crossed out while the device is muted. -->
+												<Button
+													x:Name="MuteButton"
+													Margin="4,0"
+													AutomationProperties.Name="{Binding Name, StringFormat='Mute {0}'}"
+													Click="MuteButton_Click"
+													Content="&#xE767;"
+													DockPanel.Dock="Left"
+													FontFamily="Segoe MDL2 Assets"
+													TextBlock.LineHeight="Auto"
+													TextOptions.TextFormattingMode="Ideal" />
+												<!-- As wide as its widest text, so the slider keeps its width while the text changes. -->
+												<Grid
+													Margin="4,0,8,0"
+													VerticalAlignment="Center"
+													DockPanel.Dock="Right">
+													<TextBlock Text="100%" Visibility="Hidden" />
+													<TextBlock HorizontalAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}%}" />
+												</Grid>
+												<Slider
+													Margin="4,0"
+													AutomationProperties.Name="{Binding Name, StringFormat='Volume of {0}'}"
+													Maximum="100"
+													Value="{Binding Volume, UpdateSourceTrigger=PropertyChanged}" />
+											</DockPanel>
+											<DataTemplate.Triggers>
+												<DataTrigger Binding="{Binding Muted}" Value="True">
+													<Setter TargetName="MuteButton" Property="Content" Value="&#xE74F;" />
+													<Setter TargetName="MuteButton" Property="AutomationProperties.Name" Value="{Binding Name, StringFormat='Unmute {0}'}" />
+												</DataTrigger>
+												<!-- A listener’s volume is set on its own device. -->
+												<DataTrigger Binding="{Binding IsListener}" Value="True">
+													<Setter TargetName="VolumePanel" Property="Visibility" Value="Hidden" />
+												</DataTrigger>
+											</DataTemplate.Triggers>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+								<DataGridTemplateColumn x:Name="EffectsColumn" Width="56" MinWidth="56" Header="Effects">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<CheckBox
+												x:Name="EffectsCheckBox"
+												AutomationProperties.Name="{Binding Name, StringFormat='Effects of {0}'}"
+												IsChecked="{Binding EffectsOn, UpdateSourceTrigger=PropertyChanged}" />
+											<DataTemplate.Triggers>
+												<DataTrigger Binding="{Binding IsListener}" Value="True">
+													<Setter TargetName="EffectsCheckBox" Property="Visibility" Value="Hidden" />
+												</DataTrigger>
+											</DataTemplate.Triggers>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+								<DataGridTemplateColumn x:Name="MicrophoneColumn" Width="88" MinWidth="88" Header="Microphone">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<CheckBox
+												x:Name="MicrophoneCheckBox"
+												AutomationProperties.Name="{Binding Name, StringFormat='Microphone of {0}'}"
+												IsChecked="{Binding MicrophoneOn, UpdateSourceTrigger=PropertyChanged}" />
+											<DataTemplate.Triggers>
+												<!-- Only a device with a microphone of its own, such as a headset, has one to enable or disable. -->
+												<DataTrigger Binding="{Binding HasMicrophone}" Value="False">
+													<Setter TargetName="MicrophoneCheckBox" Property="Visibility" Value="Hidden" />
+												</DataTrigger>
+											</DataTemplate.Triggers>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+								<!-- Units in the headers, as in Delay’s, not beside the changing values. -->
+								<DataGridTextColumn
+									x:Name="BufferColumn"
+									Width="80"
+									MinWidth="80"
+									Binding="{Binding Buffer}"
+									Header="Buffer (ms)" />
+								<DataGridTextColumn
+									x:Name="SpeedColumn"
+									Width="88"
+									MinWidth="88"
+									Binding="{Binding Speed}"
+									Header="Speed (ppm)" />
+								<DataGridTextColumn
+									x:Name="DropoutsColumn"
+									Width="72"
+									MinWidth="72"
+									Binding="{Binding Dropouts}"
+									Header="Dropouts" />
+								<DataGridTemplateColumn
+									x:Name="LagColumn"
+									Width="88"
+									MinWidth="88"
+									CellTemplate="{StaticResource LagCellTemplate}"
+									Header="Lag (ms)" />
+								<DataGridTemplateColumn
+									x:Name="DelayColumn"
+									Width="76"
+									MinWidth="76"
+									CellTemplate="{StaticResource DelayCellTemplate}"
+									Header="Delay (ms)" />
+								<DataGridTemplateColumn
+									x:Name="SyncColumn"
+									Width="72"
+									MinWidth="72"
+									CellTemplate="{StaticResource SyncCellTemplate}"
+									Header="Sync (ms)" />
+								<DataGridTemplateColumn x:Name="ForgetColumn" Width="56" MinWidth="56" Header="Forget">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate>
+											<Button
+												x:Name="ForgetButton"
+												Margin="4,0"
+												AutomationProperties.Name="{Binding Name, StringFormat='Forget {0}'}"
+												Click="ForgetButton_Click"
+												Content="Forget" />
+											<DataTemplate.Triggers>
+												<!-- This PC’s own devices come and go with their cables and radio: there is nothing to forget. -->
+												<DataTrigger Binding="{Binding IsListener}" Value="False">
+													<Setter TargetName="ForgetButton" Property="Visibility" Value="Hidden" />
+												</DataTrigger>
+											</DataTemplate.Triggers>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+							</DataGrid.Columns>
+						</DataGrid>
+					</DockPanel>
+				</TabItem>
+				<TabItem x:Name="OptionsTab" Header="Options">
+					<!-- Scrolls where larger text needs more room than the window has. -->
+					<ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+						<!-- 4 more than the controls’ own inside the tab’s edge, and 8 between the groups, as in the lag window. -->
+						<StackPanel Margin="4">
+							<GroupBox Margin="4" Header="General">
+								<StackPanel>
+									<CheckBox
+										x:Name="StartWithWindowsCheckBox"
+										Checked="StartWithWindowsCheckBox_Changed"
+										Content="Start app with _Windows"
+										Unchecked="StartWithWindowsCheckBox_Changed" />
+									<!-- Windows’ own setting, not Audio Mirror’s: read when the window opens, and changed with Windows’ permission. -->
+									<CheckBox
+										x:Name="AbsoluteVolumeCheckBox"
+										Checked="AbsoluteVolumeCheckBox_Changed"
+										Content="Turn off Bluetooth absolute volume on this _PC"
+										Unchecked="AbsoluteVolumeCheckBox_Changed" />
+								</StackPanel>
+							</GroupBox>
+							<!-- Each drop-down is as wide as the one of the fonts, which has room for most of their names. -->
+							<GroupBox Margin="4" Header="Appearance">
+								<Grid HorizontalAlignment="Left">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+									</Grid.RowDefinitions>
+									<Label
+										x:Name="ThemeLabel"
+										Margin="4"
+										VerticalAlignment="Center"
+										Content="_Theme"
+										Target="{Binding ElementName=ThemeBox}" />
+									<!-- The choices in the order of ThemeType, whose values the selected index stands for: System is Auto. -->
+									<ComboBox
+										x:Name="ThemeBox"
+										Grid.Column="1"
+										HorizontalAlignment="Stretch"
+										AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}"
+										SelectionChanged="ThemeBox_SelectionChanged">
+										<ComboBoxItem Content="System" />
+										<ComboBoxItem Content="Dark" />
+										<ComboBoxItem Content="Light" />
+									</ComboBox>
+									<Label
+										x:Name="FontLabel"
+										Grid.Row="1"
+										Margin="4"
+										VerticalAlignment="Center"
+										Content="Fo_nt"
+										Target="{Binding ElementName=FontBox}" />
+									<!-- Windows’ own font first, then every other, which code lists. -->
+									<ComboBox
+										x:Name="FontBox"
+										Grid.Row="1"
+										Grid.Column="1"
+										Width="{local:Em 17}"
+										AutomationProperties.LabeledBy="{Binding ElementName=FontLabel}"
+										SelectionChanged="FontBox_SelectionChanged" />
+									<Label
+										x:Name="SizeLabel"
+										Grid.Row="2"
+										Margin="4"
+										VerticalAlignment="Center"
+										Content="Si_ze"
+										Target="{Binding ElementName=SizeBox}" />
+									<ComboBox
+										x:Name="SizeBox"
+										Grid.Row="2"
+										Grid.Column="1"
+										HorizontalAlignment="Stretch"
+										AutomationProperties.LabeledBy="{Binding ElementName=SizeLabel}"
+										SelectionChanged="FontBox_SelectionChanged" />
+								</Grid>
+							</GroupBox>
+							<GroupBox Margin="4" Header="Default devices">
+								<!-- Each names its devices after its text, in brackets. -->
+								<StackPanel>
+									<CheckBox
+										x:Name="RestorePlaybackCheckBox"
+										Checked="RestoreCheckBox_Changed"
+										Content="Restore default pla_yback device on app close"
+										Unchecked="RestoreCheckBox_Changed" />
+									<CheckBox
+										x:Name="RestoreCommunicationCheckBox"
+										Checked="RestoreCheckBox_Changed"
+										Content="Restore default comm_unication devices on app close"
+										Unchecked="RestoreCheckBox_Changed" />
+									<CheckBox
+										x:Name="RestoreRecordingCheckBox"
+										Checked="RestoreCheckBox_Changed"
+										Content="Restore default _recording device on app close"
+										Unchecked="RestoreCheckBox_Changed" />
+								</StackPanel>
+							</GroupBox>
+							<GroupBox Margin="4" Header="Settings">
+								<WrapPanel>
+									<Label
+										x:Name="SettingsFolderLabel"
+										Margin="4"
+										VerticalAlignment="Center"
+										Content="Settings _folder"
+										Target="{Binding ElementName=SettingsFolderBox}" />
+									<TextBox
+										x:Name="SettingsFolderBox"
+										AutomationProperties.LabeledBy="{Binding ElementName=SettingsFolderLabel}"
+										IsReadOnly="True"
+										Text="{x:Static local:AppSettings.DefaultFolder}" />
+									<Button
+										x:Name="SettingsFolderButton"
+										Click="SettingsFolderButton_Click"
+										Content="_Open folder" />
+								</WrapPanel>
+							</GroupBox>
+						</StackPanel>
+					</ScrollViewer>
+				</TabItem>
+				<!-- The dot as on the Devices tab: red after an error, until the user has looked here. -->
+				<TabItem x:Name="LogTab" AutomationProperties.Name="Log">
+					<TabItem.Header>
+						<StackPanel x:Name="LogHeader" Background="Transparent" Orientation="Horizontal">
+							<ContentControl>
+								<Ellipse
+									x:Name="LogDot"
+									Width="{local:Em 1.17}"
+									Height="{local:Em 1.17}"
+									Fill="{DynamicResource ColorInactive}" />
+							</ContentControl>
+							<Label Content="Log" />
+						</StackPanel>
+					</TabItem.Header>
+					<local:LogPanel x:Name="LogPanel" />
+				</TabItem>
+				<TabItem Header="Help">
+					<local:HelpPanel />
+				</TabItem>
+			</TabControl>
+			<!--
+				The audio delay for video players: filled in once a playing device’s lag is measured, and from then on the user’s to
+				change. Each player’s button sets it in that player, and the box after the button shows the delay the player has now.
+				CONFIGURE changes whatever keeps something out of sync: the source, the delay unless it is fixed, and the players.
+				Ticked, the check box beside it has this done without the button, and the drop-down goes on with its sentence: what the
+				delay is based on. In a narrow window the row wraps, each box beside its label or button.
+			-->
+			<WrapPanel Grid.Row="1" Grid.IsSharedSizeScope="True">
+				<StackPanel Orientation="Horizontal">
+					<Button
+						x:Name="ConfigureButton"
+						Click="ConfigureButton_Click"
+						Content="_CONFIGURE" />
+					<CheckBox
+						x:Name="AutoConfigureCheckBox"
+						Checked="AutoConfigureCheckBox_Changed"
+						Content="Auto confi_gure"
+						Unchecked="AutoConfigureCheckBox_Changed" />
+					<Grid>
+						<!-- Showing the widest choice, it keeps the drop-down as wide whatever it shows. -->
+						<ComboBox SelectedIndex="0" Visibility="Hidden">
+							<ComboBoxItem Content="based on the largest lag" />
+						</ComboBox>
+						<!-- The second choice stands for AppSettings.PlayerDelayFixed. -->
+						<ComboBox
+							x:Name="DelayBasisBox"
+							HorizontalAlignment="Stretch"
+							AutomationProperties.Name="What the audio delay is based on"
+							SelectionChanged="DelayBasisBox_SelectionChanged">
+							<ComboBoxItem Content="based on the largest lag" />
+							<ComboBoxItem Content="based on a fixed delay" />
+						</ComboBox>
+					</Grid>
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<Label
+						x:Name="PlayerDelayLabel"
+						Margin="4"
+						VerticalAlignment="Center"
+						Content="Audio delay for video players (ms)"
+						Target="{Binding ElementName=PlayerDelayBox}" />
+					<TextBox
+						x:Name="PlayerDelayBox"
+						MinWidth="{local:Em 4}"
+						AutomationProperties.LabeledBy="{Binding ElementName=PlayerDelayLabel}"
+						KeyDown="PlayerDelayBox_KeyDown"
+						LostFocus="NumberBox_LostFocus"
+						Style="{DynamicResource TextBoxNumber}"
+						TextChanged="PlayerDelayBox_TextChanged" />
+				</StackPanel>
+				<!-- The players’ buttons share one width, the widest one’s. The label stays with the first. -->
+				<StackPanel Orientation="Horizontal">
+					<Label
+						x:Name="PlayersLabel"
+						Margin="4"
+						VerticalAlignment="Center"
+						Content="Players" />
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" SharedSizeGroup="PlayerButton" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<Button
+							x:Name="VlcButton"
+							HorizontalAlignment="Stretch"
+							Click="PlayerButton_Click"
+							Content="_VLC" />
+						<TextBox
+							x:Name="VlcDelayBox"
+							Grid.Column="1"
+							MinWidth="{local:Em 4}"
+							AutomationProperties.Name="Audio delay in VLC’s settings, in milliseconds"
+							IsReadOnly="True"
+							Style="{DynamicResource TextBoxNumber}" />
+					</Grid>
+				</StackPanel>
+				<Grid>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" SharedSizeGroup="PlayerButton" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Button
+						x:Name="MpcButton"
+						HorizontalAlignment="Stretch"
+						Click="PlayerButton_Click"
+						Content="_MPC-HC" />
+					<TextBox
+						x:Name="MpcDelayBox"
+						Grid.Column="1"
+						MinWidth="{local:Em 4}"
+						AutomationProperties.Name="Audio delay in MPC-HC’s settings, in milliseconds"
+						IsReadOnly="True"
+						Style="{DynamicResource TextBoxNumber}" />
+				</Grid>
+				<Grid>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" SharedSizeGroup="PlayerButton" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Button
+						x:Name="MpvButton"
+						HorizontalAlignment="Stretch"
+						Click="PlayerButton_Click"
+						Content="MPV (_SVP)" />
+					<TextBox
+						x:Name="MpvDelayBox"
+						Grid.Column="1"
+						MinWidth="{local:Em 4}"
+						AutomationProperties.Name="Audio delay in mpv’s settings, in milliseconds"
+						IsReadOnly="True"
+						Style="{DynamicResource TextBoxNumber}" />
+				</Grid>
+			</WrapPanel>
+		</Grid>
+	</Grid>
+</Window>

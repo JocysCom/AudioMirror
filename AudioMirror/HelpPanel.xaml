@@ -1,0 +1,285 @@
+<UserControl
+	x:Class="JocysCom.AudioMirror.HelpPanel"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:JocysCom.AudioMirror">
+	<!--
+		Step-by-step guides for whole tasks: the info panel above the tabs explains each control. One document, not text blocks,
+		so its text can be selected and copied, across paragraphs too.
+	-->
+	<FlowDocumentScrollViewer
+		x:Name="HelpBox"
+		AutomationProperties.Name="Help"
+		DataObject.SettingData="HelpBox_SettingData"
+		Foreground="{DynamicResource ForegroundBlack}"
+		VerticalScrollBarVisibility="Auto">
+		<!-- The scrolling part alone: the control’s own search bar, which Ctrl+F opens, stays white in the dark theme. -->
+		<FlowDocumentScrollViewer.Template>
+			<ControlTemplate TargetType="FlowDocumentScrollViewer">
+				<Grid>
+					<local:TextShapes ClipToBounds="True" Viewer="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+					<ScrollViewer x:Name="PART_ContentHost" CanContentScroll="True" />
+				</Grid>
+			</ControlTemplate>
+		</FlowDocumentScrollViewer.Template>
+		<FlowDocument
+			FontFamily="{Binding FontFamily, ElementName=HelpBox}"
+			FontSize="{Binding FontSize, ElementName=HelpBox}"
+			LineHeight="{local:Em 1.5, Of=HelpBox}"
+			PagePadding="8"
+			TextAlignment="Left">
+			<FlowDocument.Resources>
+				<!--
+					The shapes behind the text: TextShapes stands one behind each text that has its template as its tag. The font leaves
+					more room above its letters than below, so a shape starts one lower: the letters are then in its middle.
+				-->
+				<Style x:Key="Shape" TargetType="Border">
+					<Setter Property="Margin" Value="0,1,0,0" />
+					<Setter Property="Background" Value="{DynamicResource BackgroundDark}" />
+					<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius_Default}" />
+				</Style>
+				<DataTemplate x:Key="GreyShape">
+					<Border Style="{StaticResource Shape}" />
+				</DataTemplate>
+				<DataTemplate x:Key="NoteShape">
+					<Border Background="{DynamicResource BackgroundHeader}" Style="{StaticResource Shape}" />
+				</DataTemplate>
+				<DataTemplate x:Key="GreenShape">
+					<Border Background="{DynamicResource ColorActive}" Style="{StaticResource Shape}" />
+				</DataTemplate>
+				<DataTemplate x:Key="YellowShape">
+					<Border Background="{DynamicResource ColorOver}" Style="{StaticResource Shape}" />
+				</DataTemplate>
+				<DataTemplate x:Key="RedShape">
+					<Border Background="{DynamicResource ColorRecord}" Style="{StaticResource Shape}" />
+				</DataTemplate>
+				<!-- As the theme’s own controls: the selected tab, a drop-down and a ticked check box. -->
+				<DataTemplate x:Key="TabShape">
+					<Border
+						Background="{DynamicResource BackgroundTabSelected}"
+						CornerRadius="{DynamicResource CornerRadius_TabTop}"
+						Style="{StaticResource Shape}">
+						<Border
+							BorderBrush="{DynamicResource BorderDark}"
+							BorderThickness="1,1,1,0"
+							CornerRadius="{DynamicResource CornerRadius_TabTop}" />
+					</Border>
+				</DataTemplate>
+				<!--
+					On the bar of a heading, a tab shows without the line round it: only a white one has it, as the theme’s other white
+					controls do. On a dark tab the line, lighter than the tab, would show as a ring.
+				-->
+				<DataTemplate x:Key="HeadingTabShape">
+					<Border
+						Background="{DynamicResource BackgroundTabSelected}"
+						CornerRadius="{DynamicResource CornerRadius_TabTop}"
+						Style="{StaticResource Shape}">
+						<Border BorderThickness="1,1,1,0" CornerRadius="{DynamicResource CornerRadius_TabTop}">
+							<Border.Style>
+								<Style TargetType="Border">
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding Background.Color, RelativeSource={RelativeSource AncestorType=Border}}" Value="White">
+											<Setter Property="BorderBrush" Value="{DynamicResource BorderDark}" />
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</Border.Style>
+						</Border>
+					</Border>
+				</DataTemplate>
+				<DataTemplate x:Key="DropDownShape">
+					<Border Style="{StaticResource Shape}">
+						<Path
+							Margin="0,0,4,0"
+							HorizontalAlignment="Right"
+							Style="{DynamicResource DropDownControlTriangle}" />
+					</Border>
+				</DataTemplate>
+				<DataTemplate x:Key="CheckBoxShape">
+					<Border
+						Width="{DynamicResource IconSize}"
+						Height="{DynamicResource IconSize}"
+						Margin="0"
+						HorizontalAlignment="Left"
+						Background="{DynamicResource BackgroundWhite}"
+						Style="{StaticResource Shape}">
+						<Border
+							BorderBrush="{DynamicResource BorderCheck}"
+							BorderThickness="1"
+							CornerRadius="{DynamicResource CornerRadius_Default}">
+							<Path
+								Width="8"
+								Height="8"
+								Data="{DynamicResource TickGeometry}"
+								Fill="{DynamicResource ForegroundBlack}" />
+						</Border>
+					</Border>
+				</DataTemplate>
+
+				<Style TargetType="Paragraph">
+					<Setter Property="Margin" Value="0,8" />
+				</Style>
+				<Style x:Key="Indented" TargetType="Paragraph">
+					<Setter Property="Margin" Value="24,8,0,8" />
+				</Style>
+				<Style x:Key="Note" TargetType="Paragraph">
+					<Setter Property="Margin" Value="0,8" />
+					<Setter Property="Padding" Value="8,4" />
+					<Setter Property="Tag" Value="{StaticResource NoteShape}" />
+				</Style>
+				<Style x:Key="Heading1" TargetType="Paragraph">
+					<Setter Property="Margin" Value="0,12,0,8" />
+					<Setter Property="Padding" Value="8,4" />
+					<Setter Property="FontSize" Value="{local:Em 1.33, Of=HelpBox}" />
+					<Setter Property="FontWeight" Value="Bold" />
+					<Setter Property="Tag" Value="{StaticResource GreyShape}" />
+				</Style>
+				<Style x:Key="Heading2" BasedOn="{StaticResource Heading1}" TargetType="Paragraph">
+					<Setter Property="FontSize" Value="{local:Em 1.17, Of=HelpBox}" />
+				</Style>
+				<Style x:Key="Heading3" BasedOn="{StaticResource Heading1}" TargetType="Paragraph">
+					<Setter Property="Padding" Value="8,2" />
+					<Setter Property="FontSize" Value="{local:Em 1, Of=HelpBox}" />
+				</Style>
+				<!-- All lines of an item stand beside its number or bullet, as far in as an indented paragraph. -->
+				<Style TargetType="List">
+					<Style.Resources>
+						<Style TargetType="Paragraph">
+							<Setter Property="Margin" Value="0,2" />
+						</Style>
+					</Style.Resources>
+					<Setter Property="Margin" Value="0,8" />
+					<Setter Property="Padding" Value="24,0,0,0" />
+					<Setter Property="MarkerOffset" Value="4" />
+				</Style>
+
+				<!--
+					Names stand out, so it is clear where each starts and ends: the name of a button, tab or drop-down is on a shape that
+					looks like it, any other name on a screen stands in ‘ ’, and → leads to the next step. Green, yellow and red are the
+					colours of the Status column and of the delays. The figure spaces (U+2007) in the text are the room for the triangle
+					of a drop-down and for a check box.
+				-->
+				<Style x:Key="Button" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource GreyShape}" />
+				</Style>
+				<Style x:Key="Tab" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource TabShape}" />
+					<Setter Property="Foreground" Value="{DynamicResource ForegroundTabSelected}" />
+				</Style>
+				<Style x:Key="DropDown" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource DropDownShape}" />
+				</Style>
+				<Style x:Key="CheckBox" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource CheckBoxShape}" />
+				</Style>
+				<Style x:Key="Green" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource GreenShape}" />
+					<Setter Property="Foreground" Value="Black" />
+				</Style>
+				<Style x:Key="Yellow" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource YellowShape}" />
+					<Setter Property="Foreground" Value="Black" />
+				</Style>
+				<Style x:Key="Red" TargetType="Run">
+					<Setter Property="Tag" Value="{StaticResource RedShape}" />
+					<Setter Property="Foreground" Value="Black" />
+				</Style>
+			</FlowDocument.Resources>
+
+			<!--
+				The picture at the top of the web page’s help: up to 600 wide with Windows’ usual text, where the web page has room for 720.
+				In a low window it is smaller, so that text always shows under it.
+			-->
+			<BlockUIContainer>
+				<Image
+					x:Name="Diagram"
+					MaxWidth="{local:Em 50, Of=HelpBox}"
+					HorizontalAlignment="Center"
+					AutomationProperties.Name="Example: Audio Mirror sends a media player’s sound to headphones on a Bluetooth adapter, on a USB adapter and on a phone, each with the delay that makes them all play in time with the picture." />
+			</BlockUIContainer>
+
+			<Paragraph Style="{StaticResource Heading1}">Intro</Paragraph>
+			<Paragraph>The <Run Style="{StaticResource Tab}">Devices</Run> tab lists:</Paragraph>
+			<Paragraph Style="{StaticResource Indented}">System devices: sound cards, speakers, USB and Bluetooth headphones.<LineBreak />Network devices: phones, tablets and other computers that listen in a browser.</Paragraph>
+			<Paragraph><Run Style="{StaticResource Green}">Source</Run> – Windows’ default device for sound and calls. Audio Mirror sends its audio to <Run Style="{StaticResource Yellow}">Enabled</Run> devices. Choosing a new <Run Style="{StaticResource Green}">Source</Run> makes the old one <Run Style="{StaticResource Yellow}">Enabled</Run> or <Run Style="{StaticResource Button}">Disabled</Run> (as the new <Run Style="{StaticResource Green}">Source</Run> was). When Audio Mirror closes, Windows gets its default devices back (see the <Run Style="{StaticResource Tab}">Options</Run> tab).<LineBreak /><Run Style="{StaticResource Green}">Source (∅)</Run> – a device that nobody listens to. Its lag is ignored, and <Run Style="{StaticResource Button}">CONFIGURE</Run> does not switch to another (the slowest) device as <Run Style="{StaticResource Green}">Source</Run>.<LineBreak /><Run Style="{StaticResource Yellow}">Enabled</Run> – receives the <Run Style="{StaticResource Green}">Source</Run>’s audio.<LineBreak /><Run Style="{StaticResource Button}">Disabled</Run> – does not receive audio.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">System Devices</Paragraph>
+			<Paragraph>Set one device as <Run Style="{StaticResource Green}">Source</Run> and the others as <Run Style="{StaticResource Yellow}">Enabled</Run>: they all play the same sound.</Paragraph>
+			<Paragraph>The volume of the <Run Style="{StaticResource Green}">Source</Run> can change the volume of <Run Style="{StaticResource Yellow}">Enabled</Run> devices.<LineBreak />To avoid this, use a separate audio adapter, such as a USB one, as <Run Style="{StaticResource Green}">Source (∅)</Run>.</Paragraph>
+			<Paragraph>Two audio adapters in one USB hub may not work together: plug them into different hubs, or use a Multi-TT hub.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">Audio Quality</Paragraph>
+			<Paragraph>Audio Mirror sends uncompressed sound:<LineBreak />Hz – devices get the <Run Style="{StaticResource Green}">Source</Run>’s, set in Windows’ sound settings. 48000&#xA0;Hz is usual for video.<LineBreak />Bits – each system device uses its own, so a 16-bit <Run Style="{StaticResource Green}">Source</Run> does not limit it. Network devices get 16-bit stereo.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">Limits</Paragraph>
+			<Paragraph>Audio Mirror is made for a home cinema, not for large events. In theory (not tested), these can play at once:</Paragraph>
+			<Paragraph Style="{StaticResource Indented}">System devices: about 20 USB audio adapters (wired or Bluetooth), and one or two headphones on the PC’s built-in Bluetooth.<LineBreak />Network devices: about 10–20 on one home Wi-Fi router, half as many if the PC uses Wi-Fi too. Each takes about 1.7&#xA0;Mbit/s. The app itself allows about 60.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">Lag Settings</Paragraph>
+			<Paragraph>Measure the lag of the <Run Style="{StaticResource Green}">Source</Run> and of each <Run Style="{StaticResource Yellow}">Enabled</Run> device with the <Run Style="{StaticResource Button}">stopwatch</Run> button in its ‘Lag (ms)’ cell, or type a lag you know. If Windows blocks the microphone, the Lag window shows the <Run Style="{StaticResource Button}">Microphone settings</Run> button, which opens ‘Settings’ → ‘Privacy &amp; security’ → ‘Microphone’. Check that these options are enabled:</Paragraph>
+			<Paragraph Style="{StaticResource Indented}">Microphone access: ON.<LineBreak />Let apps access your microphone: ON.<LineBreak />Jocys.com Audio Mirror: ON (in older Windows versions: ‘Let desktop apps access your microphone’).</Paragraph>
+			<Paragraph><Run Style="{StaticResource Button}">CONFIGURE</Run> synchronizes video and audio for everyone: it sets the delays in the app and in the media players. The <Run Style="{StaticResource Button}">VLC</Run>, <Run Style="{StaticResource Button}">MPC-HC</Run> and <Run Style="{StaticResource Button}">MPV (SVP)</Run> buttons set one player each (players must be closed). The box after each button shows that player’s delay: −725 starts the sound 725&#xA0;ms before the picture; 0 is the default.</Paragraph>
+			<Paragraph Style="{StaticResource Indented}"><Run Style="{StaticResource Green}">Green</Run> – every playing device is in sync.<LineBreak /><Run Style="{StaticResource Yellow}">Yellow</Run> – in sync too, but the delay is longer than needed.<LineBreak /><Run Style="{StaticResource Red}">Red</Run> – a playing device is out of sync (people would notice) or not measured.<LineBreak /><Run Style="{StaticResource Button}">Empty</Run> – the player was not found.</Paragraph>
+			<Paragraph><Run Style="{StaticResource CheckBox}">&#x2007;&#x2007;&#x202F;</Run>‘Auto configure’ does this without a click on <Run Style="{StaticResource Button}">CONFIGURE</Run>, whenever you save a lag, or a device with a lag connects and is out of sync.</Paragraph>
+			<Paragraph Style="{StaticResource Indented}"><Run Style="{StaticResource DropDown}">based on the largest lag&#x2007;&#x2007;&#x2007;</Run> – sets the shortest possible player delay to sync devices. If a device with a larger lag connects, the delay needs to be longer, and a player must be closed to change it. If no device is set as <Run Style="{StaticResource Green}">Source (∅)</Run>, ‘Auto configure’ or <Run Style="{StaticResource Button}">CONFIGURE</Run> sets the system device with the largest lag as <Run Style="{StaticResource Green}">Source</Run>.<LineBreak /><Run Style="{StaticResource DropDown}">based on a fixed delay&#x2007;&#x2007;&#x2007;</Run> – you can set your own player delay. With a long one, such as −1500, devices with a lower lag can join and be synced without closing the player to set a new delay (while everyone is watching).</Paragraph>
+			<Paragraph>The ‘Sync (ms)’ column shows how long after the picture each device is heard.</Paragraph>
+			<Paragraph>Nothing can delay the <Run Style="{StaticResource Green}">Source</Run>. If you want to listen to the <Run Style="{StaticResource Green}">Source</Run>, make the <Bold>slowest</Bold> device the <Run Style="{StaticResource Green}">Source</Run>.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">Network Devices – listen in a browser</Paragraph>
+			<Paragraph Style="{StaticResource Heading2}">HTTP</Paragraph>
+			<List MarkerStyle="Decimal">
+				<ListItem><Paragraph>Enable ‘Listen in browsers’. If Windows treats your home network as public, set ‘Network type’ to ‘Private’. On another network you trust, press <Run Style="{StaticResource Button}">Allow this network</Run>. Windows asks for permission once. Later, <Run Style="{StaticResource Button}">Stop allowing this network</Run> shuts its devices out again.</Paragraph></ListItem>
+				<ListItem><Paragraph>Connect the phone, tablet or computer to the same network as the PC that runs Audio Mirror. Scan the QR&#xA0;code with its camera, or open the address in a browser and type the key. Then tap <Run Style="{StaticResource Button}">Listen</Run>. Next time, open the page and tap <Run Style="{StaticResource Button}">Listen</Run>.</Paragraph></ListItem>
+				<ListItem><Paragraph>Use wired or wireless headphones connected to that device. The page keeps the screen on while it is in front. With the screen off or another app in front, Android keeps playing; an iPhone may stop.</Paragraph></ListItem>
+				<ListItem><Paragraph>Measure the device’s lag with the <Run Style="{StaticResource Button}">stopwatch</Run> button in its row, holding its headphones to the microphone of the PC that runs Audio Mirror.</Paragraph></ListItem>
+			</List>
+			<Paragraph>If a device cannot open the page: guest and public Wi-Fi networks often keep devices apart, and an antivirus with its own firewall must allow Audio Mirror too.</Paragraph>
+			<Paragraph>Devices that are not connected are greyed out. <Run Style="{StaticResource Button}">Forget</Run> in a device’s row shuts out that device. <Run Style="{StaticResource Button}">New key</Run>, or a key you type yourself, shuts out every device. To connect again, a device needs the QR&#xA0;code or the key.</Paragraph>
+			<Paragraph Style="{StaticResource Heading2}">HTTP<Run Foreground="{DynamicResource ForegroundSuccess}">S</Run></Paragraph>
+			<Paragraph Style="{StaticResource Heading3}">How to install the certificate</Paragraph>
+			<Paragraph>Enable ‘Use HTTPS’. Each device must install the certificate of the PC that runs Audio Mirror, ‘JocysComAudioMirror.crt’, once. On the device, scan the second QR&#xA0;code or open its address. Then:</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>Android:</Bold> ‘Settings’ → ‘Security &amp; privacy’ → ‘More security &amp; privacy’ → ‘Encryption &amp; credentials’ → ‘Install a certificate’ → ‘CA certificate’ → choose the downloaded file. If it asks about ‘Credential use’, choose ‘VPN and apps’: browsers do not use ‘Wi-Fi’ certificates.</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>iPhone:</Bold> ‘Settings’ → ‘Profile Downloaded’ → <Run Style="{StaticResource Button}">Install</Run>. Then ‘Settings’ → ‘General’ → ‘About’ → ‘Certificate Trust Settings’ → turn the certificate on.</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>Windows:</Bold> open the downloaded file → <Run Style="{StaticResource Button}">Install Certificate</Run> → ‘Current User’ → ‘Place all certificates in the following store’ → <Run Style="{StaticResource Button}">Browse</Run> → ‘Trusted Root Certification Authorities’ → <Run Style="{StaticResource Button}">Finish</Run> → compare the thumbprint in the ‘Security Warning’ → <Run Style="{StaticResource Button}">Yes</Run>. Windows shows this thumbprint instead of a fingerprint; the certificate’s <Run Style="{StaticResource Tab}">Details</Run> tab shows it too.</Paragraph>
+			<Paragraph>Menu names differ between system versions and device makers: on Android, searching ‘Settings’ for ‘certificate’ finds them. The fingerprint or thumbprint that the device shows must match the one on the <Run Style="{StaticResource Tab}">Devices</Run> tab. Then scan the first QR&#xA0;code to open the audio streaming web page.</Paragraph>
+			<Paragraph Style="{StaticResource Heading3}">How to see the certificate’s fingerprint or remove it</Paragraph>
+			<Paragraph>The certificate is named ‘Jocys.com Audio Mirror on &lt;computer name&gt;’.</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>Android:</Bold> ‘Settings’ → ‘Security &amp; privacy’ → ‘More security &amp; privacy’ → ‘Encryption &amp; credentials’ → ‘Trusted credentials’ → ‘User’ → tap the certificate; <Run Style="{StaticResource Button}">Remove</Run> is at the bottom. ‘User credentials’ lists it too, with less detail; one installed for ‘Wi-Fi’ is only there.</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>iPhone:</Bold> ‘Settings’ → ‘General’ → ‘VPN &amp; Device Management’ → tap its profile: ‘More Details’ shows the fingerprint; <Run Style="{StaticResource Button}">Remove Profile</Run> removes it.</Paragraph>
+			<Paragraph Style="{StaticResource Note}"><Bold>Windows:</Bold> type ‘Manage user certificates’ in the taskbar’s search box and open it → ‘Trusted Root Certification Authorities’ → ‘Certificates’ → open ‘Jocys.com Audio Mirror on …’ to see its thumbprint on the <Run Style="{StaticResource Tab}">Details</Run> tab, or delete it.</Paragraph>
+
+			<Paragraph Style="{StaticResource Heading1}">How safe is it?</Paragraph>
+			<List MarkerStyle="Disc">
+				<ListItem><Paragraph>Only devices that you let in can listen, and only on the local network.</Paragraph></ListItem>
+				<ListItem><Paragraph>A QR&#xA0;code lets in one device and works for ten minutes at most. It holds no password.</Paragraph></ListItem>
+				<ListItem><Paragraph>Each device then uses a key of its own, which never leaves the device. No key or code crosses the network.</Paragraph></ListItem>
+				<ListItem><Paragraph>Five wrong tries in a minute shut a device out for five minutes. After 20 wrong keys in an hour, only the QR&#xA0;code lets new devices in for the next hour.</Paragraph></ListItem>
+				<ListItem>
+					<Paragraph>The sound is always encrypted, even without HTTPS:</Paragraph>
+					<List Margin="0" MarkerStyle="Disc">
+						<ListItem><Paragraph>X25519 makes new keys for every connection.</Paragraph></ListItem>
+						<ListItem><Paragraph>XSalsa20-Poly1305 encrypts the sound. Someone recording the Wi-Fi hears nothing.</Paragraph></ListItem>
+					</List>
+				</ListItem>
+				<ListItem><Paragraph>HTTPS (TLS) also protects the page from someone who changes the network’s traffic: use it on any network you do not fully trust.</Paragraph></ListItem>
+				<ListItem><Paragraph>A key you type yourself is only as safe as it is hard to guess: avoid words, names and years, and passwords you use elsewhere.</Paragraph></ListItem>
+				<ListItem><Paragraph>On a public network, devices can connect only after you allow it, and only to Audio Mirror’s port.</Paragraph></ListItem>
+				<ListItem><Paragraph>Turn off ‘Listen in browsers’ when nobody needs it.</Paragraph></ListItem>
+			</List>
+
+			<Paragraph Style="{StaticResource Heading1}">Bluetooth absolute volume on the <Run Style="{StaticResource Tab}" Tag="{StaticResource HeadingTabShape}">Options</Run> tab</Paragraph>
+			<Paragraph><Run Style="{StaticResource CheckBox}">&#x2007;&#x2007;&#x202F;</Run>‘Turn off Bluetooth absolute volume on this PC’ (requires a computer restart).</Paragraph>
+			<Paragraph>Absolute volume ON (default) – the PC or phone sets the volume inside the headphones. Some earbuds can go silent when the volume changes.</Paragraph>
+			<Paragraph>Absolute volume OFF – the PC or phone changes the sound itself. Set the volume on the headphones and on the PC or phone separately.</Paragraph>
+			<Paragraph Style="{StaticResource Heading3}">Without Audio Mirror</Paragraph>
+			<Paragraph><Bold>Windows:</Bold> open ‘Terminal’ as administrator, run this command, then restart the PC (0 instead of 1 turns it on again):</Paragraph>
+			<Paragraph FontFamily="Consolas" Style="{StaticResource Note}">reg add HKLM\SYSTEM\CurrentControlSet\Control\Bluetooth\Audio\AVRCP\CT /v DisableAbsoluteVolume /t REG_DWORD /d 1 /f</Paragraph>
+			<Paragraph><Bold>Android:</Bold> ‘Settings’ → ‘About phone’ → tap ‘Build number’ seven times. Then ‘Settings’ → ‘System’ → ‘Developer options’ → turn on ‘Disable absolute volume’, and reconnect the headphones. If nothing changes, restart the phone. Menu names differ between phones: search the settings for ‘absolute volume’.</Paragraph>
+
+			<!-- Not on the web page: the library’s licence asks for its text in every copy of the program. -->
+			<Paragraph Style="{StaticResource Heading1}">Credits</Paragraph>
+			<Paragraph>The QR&#xA0;codes are made with Project Nayuki’s QR Code generator library (www.nayuki.io/page/qr-code-generator-library):</Paragraph>
+			<Paragraph Style="{StaticResource Note}">Copyright © Project Nayuki. (MIT License)<LineBreak />Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:<LineBreak />• The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.<LineBreak />• The Software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the Software or the use or other dealings in the Software.</Paragraph>
+		</FlowDocument>
+	</FlowDocumentScrollViewer>
+</UserControl>

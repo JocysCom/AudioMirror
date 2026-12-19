@@ -1,0 +1,19 @@
+<Application
+	x:Class="JocysCom.AudioMirror.App"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	ShutdownMode="OnExplicitShutdown">
+	<!-- Audio Mirror ends when its window closes or Exit is chosen in the notification area menu: the tray manager shuts it down. -->
+	<!--
+		The Jocys.com theme and its icons, from the folder JocysCom. AppTheme adds its dark colours when the theme chosen on the
+		Options tab is Dark, or System while Windows’ apps are dark.
+	-->
+	<Application.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="JocysCom/Controls/Themes/Default.xaml" />
+				<ResourceDictionary Source="JocysCom/Controls/Themes/Icons.xaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</Application.Resources>
+</Application>

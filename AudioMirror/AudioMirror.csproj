@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plays the sound of one playback device on other playback devices too, with as little delay as possible: for example on two
+       Bluetooth transmitter dongles, so two people can watch the same video with their own headphones. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 is built into Windows 10 version 1903 and later and into Windows 11, so the program is one small exe with nothing to install. -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Windows Forms only for the notification area (tray) icon, which WPF does not have. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The audio thread copies the sound from the source’s buffer straight into each device’s buffer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>JocysCom.AudioMirror</RootNamespace>
+    <AssemblyName>AudioMirror</AssemblyName>
+    <Company>Jocys.com</Company>
+    <Product>Jocys.com Audio Mirror</Product>
+    <AssemblyTitle>Jocys.com Audio Mirror</AssemblyTitle>
+    <Copyright>Copyright © Jocys.com 2026</Copyright>
+    <!-- Also the info panel’s text while the mouse is over no control. -->
+    <Description>Players play on the source, the Windows default device. While Audio Mirror runs, the enabled devices play the same sound too, about 25 ms later. Minimize the window to keep it running in the background.</Description>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- The build time, shown after the window title as yyyy-MM-dd HH:mm, so a copy can be told from an older one. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="BuildTime" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm'))" />
+    <InternalsVisibleTo Include="AudioMirror.Tests" />
+    <InternalsVisibleTo Include="AudioMirror.WindowTests" />
+  </ItemGroup>
+
+  <!-- WPF and Windows Forms share type names such as Application and Button: this program means the WPF ones. -->
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <!-- The window and the info panel load the icon as a WPF resource; the tray manager, and the web server for a browser’s tab, load it
+       as an embedded resource. App.ico is _Resources\JocysCom_AudioMirror_Icon.svg drawn at 16, 20, 24, 32, 40, 48, 64 and 256
+       pixels, one PNG frame each. -->
+  <ItemGroup>
+    <Resource Include="App.ico" />
+    <EmbeddedResource Include="App.ico" />
+  </ItemGroup>
+
+  <!-- The picture at the top of the Help tab, the same file as on the web page. -->
+  <ItemGroup>
+    <Resource Include="..\_Resources\JocysCom_AudioMirror_Diagram.svg" Link="Diagram.svg" />
+  </ItemGroup>
+
+  <!-- The page browsers listen with, served by Audio Mirror itself, so nothing loads from the internet. nacl-fast.min.js is
+       tweetnacl-js 1.0.3 (public domain), unmodified: to upgrade it, replace the file. awake.webm and awake.mp4, which keep the
+       screen on, are twenty seconds of black and silence each, made with: ffmpeg -f lavfi -i color=c=black:s=64x64:r=5:d=20
+       -f lavfi -i anullsrc=r=48000:cl=mono -t 20 -c:v libvpx -b:v 10k -g 200 -pix_fmt yuv420p -c:a libopus -b:a 6k
+       -map_metadata -1 -fflags +bitexact awake.webm, and: ffmpeg -f lavfi -i color=c=black:s=320x240:r=5:d=20 -f lavfi -i
+       anullsrc=r=44100:cl=mono -t 20 -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -tune stillimage -c:a aac
+       -b:a 24k -movflags +faststart -map_metadata -1 -fflags +bitexact awake.mp4. The phones’ own decoders, which play MP4,
+       may refuse a picture as small as the first. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Network\Web\*.*" LogicalName="JocysCom.AudioMirror.Network.Web.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Windows’ data protection, part of .NET Framework itself, so the program stays one exe: it keeps the listeners’ access key
+       and the PC’s private key encrypted for the Windows user. -->
+  <ItemGroup>
+    <Reference Include="System.Security" />
+  </ItemGroup>
+
+  <!-- The folder JocysCom holds files of the Jocys.com class library, which other programs share and this one does not change: the
+       theme, the info panel, the tray manager and the start helper. ControlsHelper.cs there reads Entity Framework attributes. -->
+  <ItemGroup>
+    <Reference Include="System.Data.Entity" />
+  </ItemGroup>
+
+</Project>

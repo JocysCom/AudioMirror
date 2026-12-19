@@ -226,8 +226,7 @@ public partial class MeasureWindow : Window
 			// Each chirp’s lag in the order played, and a dash for one missed: a device starting up misses the first ones.
 			var each = string.Join(", ", lags.Select(l => l is { } ms ? ms.ToString("0") : "\u2013"));
 			outcome = $"Measured: {lag:0}\u00a0ms, from {lags.Count(l => l is not null)} of {count} chirps heard ({each}\u00a0ms).";
-			MessageText.Text = outcome + (tooLong ? $" That is longer than the {LagSlider.Maximum:0}\u00a0ms that Audio Mirror lines up."
-				: " Check it by eye and ear if you like, then save it.");
+			MessageText.Text = tooLong ? $"{outcome} That is longer than the {LagSlider.Maximum:0}\u00a0ms that Audio Mirror lines up." : outcome;
 		}
 		catch (OperationCanceledException)
 		{

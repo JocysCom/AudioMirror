@@ -104,7 +104,7 @@ Network devices: about 10–20 on one home Wi-Fi router, half as many if the PC 
 Let apps access your microphone: ON.<br />
 Jocys.com Audio Mirror: ON (in older Windows versions: ‘Let desktop apps access your microphone’).</p>
 
-<p style="text-align: center;"><img alt="" src="/Files/AudioMirror/Screenshots/JocysCom_AudioMirror_Measure.png" style="width: 940px; height: 486px;" /></p>
+<p style="text-align: center;"><img alt="" src="/Files/AudioMirror/Screenshots/JocysCom_AudioMirror_Measure.png" style="width: 940px; height: 574px;" /></p>
 
 <p><span class="Help_Button">CONFIGURE</span> synchronizes video and audio for everyone: it sets the delays in the app and in the media players. The <span class="Help_Button">VLC</span>, <span class="Help_Button">MPC-HC</span> and <span class="Help_Button">MPV (SVP)</span> buttons set one player each (players must be closed). The box after each button shows that player’s delay: −725 starts the sound 725&nbsp;ms before the picture; 0 is the default.</p>
 

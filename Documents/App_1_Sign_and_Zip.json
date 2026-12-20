@@ -1,0 +1,17 @@
+{
+	"Apps": [
+		{
+			"AppName": "Jocys.com Audio Mirror",
+			"AppLink": "https://www.jocys.com/audiomirror",
+			"SignModule": "%SIGN_MODULE_PATH%",
+			"ZipScript": "ZipFiles.ps1",
+			"FilesDir": "Files",
+			"Files": [
+				{
+					"Source": "../AudioMirror/bin/Release/net48/AudioMirror.exe",
+					"Zip": "JocysCom-AudioMirror.zip"
+				}
+			]
+		}
+	]
+}

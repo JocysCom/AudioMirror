@@ -21,6 +21,9 @@ The program is then `AudioMirror\bin\Release\net48\AudioMirror.exe`. Exit it bef
 again, it shows the window of the one that runs. While it runs, its source is Windows’ default device, and once it is closed, Windows
 has its own one back.
 
+For a release, `Documents\App_1_Sign_and_Zip.ps1` signs the program and packs `Documents\Files\JocysCom-AudioMirror.zip`. It needs
+Jocys.com’s signing certificate.
+
 ## Words the code uses
 
 | Word | Meaning |
@@ -59,7 +62,8 @@ in and encrypts its sound, and `ListenerAccess` knows who may listen. On the pag
 and typing (`.Lag`), listeners (`.Listeners`), the log (`.Log`) and the options (`.Options`). A row of the list is a `DeviceItem`.
 
 **Shared files.** The theme, the info panel, the notification area icon and the start with Windows are files of the Jocys.com class
-library, in the folder `AudioMirror\JocysCom`. Other programs use the same ones: do not change them for this one alone.
+library, in the folder `AudioMirror\JocysCom`. Other programs use the same ones: do not change them for this one alone. The same goes
+for the scripts in `Documents`: what is this program’s own is in the `.json` file there.
 
 **What lasts.** The settings are `AppSettings`, one XML file: `%APPDATA%\Jocys.com\Audio Mirror\Settings.xml`. The log’s files are
 beside it, unless the user has chosen another folder, and the private keys for HTTPS are in Windows’ key store.
@@ -96,7 +100,7 @@ beside it, unless the user has chosen another folder, and the private keys for H
 - **Every text people read** has typographic punctuation, and names of buttons and settings stand in ‘ ’.
 - **Nothing is loaded from the internet**, and the program has no packages. A new library needs a very good reason.
 - **Files** have UTF-8 without a byte order mark, and code and markup have tabs. `.gitattributes` sees to the line ends: LF, but CRLF
-  in the web page’s help and in `JocysCom`.
+  in the web page’s help and in the shared files.
 
 ## Tests
 

@@ -3,6 +3,7 @@
 # But CRLF in the text of the web page’s help, and in the files that other programs share.
 _Resources/*.txt text eol=crlf
 AudioMirror/JocysCom/** text eol=crlf
+Documents/*.ps1 text eol=crlf
 
 # Drawings, pictures and videos: Git changes no byte of them.
 *.afdesign binary

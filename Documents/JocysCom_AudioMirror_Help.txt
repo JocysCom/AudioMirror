@@ -16,8 +16,7 @@ https://www.jocys.com/AudioMirror
 		<tr>
 			<td><img src="/Files/AudioMirror/JocysCom_AudioMirror_Icon.svg" style="width: 150px; height: 150px; margin-right: 15px;" /></td>
 			<td style="vertical-align: middle;">
-			<p>Audio Mirror plays the PC’s sound on several audio devices and network devices at once, in time with the video. If you have questions or something doesn’t work as expected, please write to <a href="mailto:vaidotas@jocys.com?subject=Jocys.com%20Audio%20Mirror">vaidotas@jocys.com</a>.</p>
-
+			<p>Audio Mirror plays the PC’s sound on several headphones, speakers, phones, tablets and computers at once, in time with the video. If you have questions or something doesn’t work as expected, please write to <a href="mailto:vaidotas@jocys.com?subject=Jocys.com%20Audio%20Mirror">vaidotas@jocys.com</a>.</p>
 			<table>
 				<tbody>
 					<tr>

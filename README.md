@@ -24,6 +24,14 @@ where a few people watch one film together, each with their own headphones.
 
 It is one small exe with nothing to install, for Windows 10 version 1903 or later and Windows 11.
 
+## Screenshots
+
+<p align="center">
+	<img src="_Resources/JocysCom_AudioMirror_Devices.png" width="270" alt="The ‘Devices’ tab: audio devices and a phone, each with its status, volume, lag and delay. Below them the QR codes for listening in browsers.">
+	<img src="_Resources/JocysCom_AudioMirror_Measure.png" width="270" alt="The window that measures the lag of a device, with the three buttons to press numbered: the stopwatch, ‘Measure’ and ‘Save’.">
+	<img src="_Resources/JocysCom_AudioMirror_Options.png" width="270" alt="The ‘Options’ tab: the start with Windows, the theme, the font, the default devices and the settings folder.">
+</p>
+
 ## How to start
 
 1. On the ‘Devices’ tab, set one device as ‘Source’ and the others as ‘Enabled’: they all play the same sound.

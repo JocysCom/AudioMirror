@@ -8,5 +8,6 @@ Documents/*.ps1 text eol=crlf
 # Drawings, pictures and videos: Git changes no byte of them.
 *.afdesign binary
 *.ico binary
+*.png binary
 *.mp4 binary
 *.webm binary

@@ -1,7 +1,7 @@
 # Line ends are LF, in the repository and on every PC, whatever Git’s settings there.
 * text=auto eol=lf
 # But CRLF in the text of the web page’s help, and in the files that other programs share.
-_Resources/*.txt text eol=crlf
+Documents/*.txt text eol=crlf
 AudioMirror/JocysCom/** text eol=crlf
 Documents/*.ps1 text eol=crlf
 

@@ -25,7 +25,7 @@ public class SvgPictureTests
 	[TestMethod]
 	public void ReadsTheWholePictureOfTheHelp()
 	{
-		var path = Path.Combine(TestApp.Folder, "_Resources", "JocysCom_AudioMirror_Diagram.svg");
+		var path = Path.Combine(TestApp.Folder, "Documents", "Images", "JocysCom_AudioMirror_Diagram.svg");
 		using var reader = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
 		var parts = XElement.Load(reader).Descendants().ToList();
 		var shapes = parts.Count(e => e.Name.LocalName != "g");

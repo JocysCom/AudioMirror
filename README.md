@@ -8,7 +8,7 @@ where a few people watch one film together, each with their own headphones.
 
 <p align="center">
 	<!-- Without the picture tag GitHub makes the picture a link. -->
-	<picture><img src="_Resources/JocysCom_AudioMirror_Diagram.svg" width="720" alt="An example: the picture waits 725 ms for the sound. Audio Mirror sends the sound to Bluetooth headphones 600 ms later, to wired headphones 700 ms later and to a phone at once, so that everyone hears it at the same moment."></picture>
+	<picture><img src="Documents/Images/JocysCom_AudioMirror_Diagram.svg" width="720" alt="An example: the picture waits 725 ms for the sound. Audio Mirror sends the sound to Bluetooth headphones 600 ms later, to wired headphones 700 ms later and to a phone at once, so that everyone hears it at the same moment."></picture>
 </p>
 
 ## What it does
@@ -27,9 +27,9 @@ It is one small exe with nothing to install, for Windows 10 version 1903 or late
 ## Screenshots
 
 <p align="center">
-	<img src="_Resources/JocysCom_AudioMirror_Devices.png" width="270" alt="The ‘Devices’ tab: audio devices and a phone, each with its status, volume, lag and delay. Below them the QR codes for listening in browsers.">
-	<img src="_Resources/JocysCom_AudioMirror_Measure.png" width="270" alt="The window that measures the lag of a device, with the three buttons to press numbered: the stopwatch, ‘Measure’ and ‘Save’.">
-	<img src="_Resources/JocysCom_AudioMirror_Options.png" width="270" alt="The ‘Options’ tab: the start with Windows, the theme, the font, the default devices and the settings folder.">
+	<img src="Documents/Images/JocysCom_AudioMirror_Devices.png" width="270" alt="The ‘Devices’ tab: audio devices and a phone, each with its status, volume, lag and delay. Below them the QR codes for listening in browsers.">
+	<img src="Documents/Images/JocysCom_AudioMirror_Measure.png" width="270" alt="The window that measures the lag of a device, with the three buttons to press numbered: the stopwatch, ‘Measure’ and ‘Save’.">
+	<img src="Documents/Images/JocysCom_AudioMirror_Options.png" width="270" alt="The ‘Options’ tab: the start with Windows, the theme, the font, the default devices and the settings folder.">
 </p>
 
 ## How to start

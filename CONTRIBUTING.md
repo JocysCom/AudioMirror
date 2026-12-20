@@ -79,7 +79,7 @@ beside it, unless the user has chosen another folder, and the private keys for H
 | The port that browsers use | `ListenerSettings.Port` in `AppSettings.cs`: the first one tried |
 | How many devices may listen | `MaxConnections` in `Network\ListenerServer.cs`, and “about 60” in both help texts |
 | The help of a control | `MainWindow.Help.cs`, and `AddHelp` or `AddPlayerHelp` beside the control’s own code |
-| The guides | `HelpPanel.xaml`, and `_Resources\JocysCom_AudioMirror_Help.txt` for the web page: both say the same, but for the Credits |
+| The guides | `HelpPanel.xaml`, and `Documents\JocysCom_AudioMirror_Help.txt` for the web page: both say the same, but for the Credits |
 
 ## Rules the code keeps
 

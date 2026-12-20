@@ -39,8 +39,8 @@
   </ItemGroup>
 
   <!-- The window and the info panel load the icon as a WPF resource; the tray manager, and the web server for a browser’s tab, load it
-       as an embedded resource. App.ico is _Resources\JocysCom_AudioMirror_Icon.svg drawn at 16, 20, 24, 32, 40, 48, 64 and 256
-       pixels, one PNG frame each. -->
+       as an embedded resource. App.ico is Documents\Images\JocysCom_AudioMirror_Icon.svg drawn at 16, 20, 24, 32, 40, 48, 64
+       and 256 pixels, one PNG frame each. -->
   <ItemGroup>
     <Resource Include="App.ico" />
     <EmbeddedResource Include="App.ico" />
@@ -48,7 +48,7 @@
 
   <!-- The picture at the top of the Help tab, the same file as on the web page. -->
   <ItemGroup>
-    <Resource Include="..\_Resources\JocysCom_AudioMirror_Diagram.svg" Link="Diagram.svg" />
+    <Resource Include="..\Documents\Images\JocysCom_AudioMirror_Diagram.svg" Link="Diagram.svg" />
   </ItemGroup>
 
   <!-- The page browsers listen with, served by Audio Mirror itself, so nothing loads from the internet. nacl-fast.min.js is

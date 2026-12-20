@@ -52,7 +52,7 @@ public class HelpTests
 	[TestMethod]
 	public void SaysTheSameAsTheWebPage() => TestApp.RunOnItsOwnThread(() =>
 	{
-		var page = File.ReadAllText(Path.Combine(TestApp.Folder, "_Resources", "JocysCom_AudioMirror_Help.txt"));
+		var page = File.ReadAllText(Path.Combine(TestApp.Folder, "Documents", "JocysCom_AudioMirror_Help.txt"));
 		// The page breaks its lines by its markup alone.
 		page = Regex.Replace(page.Substring(page.IndexOf("<h1>Intro</h1>")), @"\s+", " ");
 		page = Regex.Replace(page, @"<(p|h\d|li|br)\b[^>]*>", "\n");

@@ -91,7 +91,7 @@ public class PlayerIconsTests
 		var text = markup.Substring(start, markup.IndexOf("</WrapPanel>", start) - start);
 		var row = (Panel)XamlReader.Parse("<WrapPanel xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
 			+ "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
-			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=AudioMirror\" "
+			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=JocysCom-AudioMirror\" "
 			+ Regex.Replace(text, "(Click|Checked|Unchecked|SelectionChanged|TextChanged|KeyDown|LostFocus)=\"\\w+\"", "") + "</WrapPanel>");
 		using var source = new HwndSource(new HwndSourceParameters("test") { WindowStyle = 0 }) { RootVisual = row };
 		var buttons = new[] { "VlcButton", "MpcButton", "MpvButton" }.Select(name => (Button)row.FindName(name)).ToList();

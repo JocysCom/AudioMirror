@@ -11,9 +11,9 @@ namespace JocysCom.AudioMirror.Network;
 /// The changes to Windows that need an administrator. Audio Mirror starts a copy of itself with Windows’ permission (UAC) for
 /// each one: the copy makes that change and ends, with no window. There are only three, and each checks what it is given:
 /// <code>
-/// AudioMirror.exe --admin-task allow {address} {network ID} {port}
-/// AudioMirror.exe --admin-task category {address} {network ID} {Private|Public} {port}
-/// AudioMirror.exe --admin-task absolute-volume {Off|On}
+/// JocysCom-AudioMirror.exe --admin-task allow {address} {network ID} {port}
+/// JocysCom-AudioMirror.exe --admin-task category {address} {network ID} {Private|Public} {port}
+/// JocysCom-AudioMirror.exe --admin-task absolute-volume {Off|On}
 /// </code>
 /// The address is the PC’s own that browsers connect to, and the network ID the network it was on when the user asked: if the PC
 /// is on another network by the time Windows has asked the user, nothing changes.

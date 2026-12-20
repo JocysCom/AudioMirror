@@ -17,9 +17,9 @@ dotnet build AudioMirror.slnx -c Release
 dotnet test AudioMirror.slnx -c Release
 ```
 
-The program is then `AudioMirror\bin\Release\net48\AudioMirror.exe`. Exit it before you build over it. Only one copy runs: started
-again, it shows the window of the one that runs. While it runs, its source is Windows’ default device, and once it is closed, Windows
-has its own one back.
+The program is then `AudioMirror\bin\Release\net48\JocysCom-AudioMirror.exe`. Exit it before you build over it. Only one copy runs:
+started again, it shows the window of the one that runs. While it runs, its source is Windows’ default device, and once it is closed,
+Windows has its own one back.
 
 ## Versions and releases
 

@@ -8,7 +8,7 @@
 			"FilesDir": "Files",
 			"Files": [
 				{
-					"Source": "../AudioMirror/bin/Release/net48/AudioMirror.exe",
+					"Source": "../AudioMirror/bin/Release/net48/JocysCom-AudioMirror.exe",
 					"Zip": "JocysCom-AudioMirror.zip"
 				}
 			]

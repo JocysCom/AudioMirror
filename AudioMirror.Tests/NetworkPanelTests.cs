@@ -137,7 +137,7 @@ public class NetworkPanelTests
 		};
 		window.Resources.MergedDictionaries.Add(new ResourceDictionary
 		{
-			Source = new Uri("pack://application:,,,/AudioMirror;component/JocysCom/Controls/Themes/Default.xaml"),
+			Source = new Uri("pack://application:,,,/JocysCom-AudioMirror;component/JocysCom/Controls/Themes/Default.xaml"),
 		});
 		window.Show();
 		try
@@ -183,7 +183,7 @@ public class NetworkPanelTests
 		foreach (var file in theme)
 			window.Resources.MergedDictionaries.Add(new ResourceDictionary
 			{
-				Source = new Uri("pack://application:,,,/AudioMirror;component/JocysCom/Controls/Themes/" + file),
+				Source = new Uri("pack://application:,,,/JocysCom-AudioMirror;component/JocysCom/Controls/Themes/" + file),
 			});
 		window.Show();
 		try

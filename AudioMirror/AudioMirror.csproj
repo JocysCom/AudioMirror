@@ -15,7 +15,7 @@
     <!-- The audio thread copies the sound from the source’s buffer straight into each device’s buffer. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>JocysCom.AudioMirror</RootNamespace>
-    <AssemblyName>AudioMirror</AssemblyName>
+    <AssemblyName>JocysCom-AudioMirror</AssemblyName>
     <!-- Raised together with Documents\ChangeLog.txt: CONTRIBUTING.md says how. -->
     <Version>1.0.0.0</Version>
     <Company>Jocys.com</Company>

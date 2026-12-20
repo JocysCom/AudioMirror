@@ -24,7 +24,7 @@ public partial class HelpPanel : UserControl
 	private void Diagram_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
 	{
 		Diagram.IsVisibleChanged -= Diagram_IsVisibleChanged;
-		using var file = Application.GetResourceStream(new Uri("/AudioMirror;component/Diagram.svg", UriKind.Relative)).Stream;
+		using var file = Application.GetResourceStream(new Uri("/JocysCom-AudioMirror;component/Diagram.svg", UriKind.Relative)).Stream;
 		Diagram.Source = new DrawingImage(SvgPicture.Read(file));
 	}
 

@@ -334,7 +334,7 @@ public class DeviceListTests
 		var resources = Regex.Match(markup, "<Window.Resources>(.*)</Window.Resources>", RegexOptions.Singleline).Groups[1].Value;
 		var page = (Grid)XamlReader.Parse("<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
 			+ "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
-			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=AudioMirror\">"
+			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=JocysCom-AudioMirror\">"
 			+ Regex.Replace($"<Grid.Resources>{resources}</Grid.Resources>{list}", "<EventSetter[^>]*>|(Click|ToolTipOpening|TextChanged|KeyDown|LostFocus)=\"\\w+\"", "")
 			+ "</Grid>");
 		var grid = (DataGrid)page.Children[0];

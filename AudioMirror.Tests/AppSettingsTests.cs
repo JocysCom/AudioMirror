@@ -155,7 +155,7 @@ public class AppSettingsTests
 		box = Regex.Replace(box, "AutomationProperties.LabeledBy=\"[^\"]*\"", "").Replace("<TextBox",
 			"<TextBox xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
 			+ "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
-			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=AudioMirror\"");
+			+ "xmlns:local=\"clr-namespace:JocysCom.AudioMirror;assembly=JocysCom-AudioMirror\"");
 		var shown = (TextBox)XamlReader.Parse(box);
 		Assert.AreEqual(Path.GetDirectoryName(AppSettings.DefaultPath), shown.Text);
 		Assert.IsTrue(shown.IsReadOnly);

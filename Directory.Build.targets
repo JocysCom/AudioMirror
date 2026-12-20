@@ -2,8 +2,8 @@
 
   <!-- Audio Mirror cannot be started by mistake from a test project’s folder, with the user’s real settings: .NET finds it as a
        library too. -->
-  <Target Name="AppAsLibrary" AfterTargets="Build" Condition="'$(IsTestProject)' == 'true' and Exists('$(OutDir)AudioMirror.exe')">
-    <Move SourceFiles="$(OutDir)AudioMirror.exe" DestinationFiles="$(OutDir)AudioMirror.dll" />
+  <Target Name="AppAsLibrary" AfterTargets="Build" Condition="'$(IsTestProject)' == 'true' and Exists('$(OutDir)JocysCom-AudioMirror.exe')">
+    <Move SourceFiles="$(OutDir)JocysCom-AudioMirror.exe" DestinationFiles="$(OutDir)JocysCom-AudioMirror.dll" />
   </Target>
 
 </Project>

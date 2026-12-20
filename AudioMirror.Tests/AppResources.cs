@@ -17,7 +17,7 @@ internal static class AppResources
 			.Descendants().First(e => e.Name.LocalName == "ResourceDictionary").ToString();
 		// As a stream: given text and a context, WPF reads the text in Windows’ old encoding, which has no ’.
 		var resources = (ResourceDictionary)XamlReader.Load(new MemoryStream(Encoding.UTF8.GetBytes(markup)),
-			new ParserContext { BaseUri = new Uri("pack://application:,,,/AudioMirror;component/App.xaml") });
+			new ParserContext { BaseUri = new Uri("pack://application:,,,/JocysCom-AudioMirror;component/App.xaml") });
 		AppFonts.Show(new AppSettings(), resources);
 		return resources;
 	}

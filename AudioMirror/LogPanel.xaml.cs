@@ -30,8 +30,8 @@ public partial class LogPanel : UserControl
 	/// <summary>The end of a listener’s name: “Android (Chrome) at 192.168.1.35”.</summary>
 	private static readonly Regex AtAddress = new(@" at \d{1,3}(\.\d{1,3}){3}\b");
 
-	/// <summary>Not the version of a part of the program, which an error can name: “Version=4.0.0.0”.</summary>
-	private static readonly Regex Address = new(@"(?<!Version=)\b\d{1,3}(\.\d{1,3}){3}\b(:\d+)?");
+	/// <summary>Not the program’s own version after its name, nor that of a part of it in an error: “Version=4.0.0.0”.</summary>
+	private static readonly Regex Address = new(@"(?<!Audio Mirror |Version=)\b\d{1,3}(\.\d{1,3}){3}\b(:\d+)?");
 
 	/// <summary>The user’s folder, which names the Windows account, as in an error about a file there.</summary>
 	private static readonly Regex UserFolder = new(

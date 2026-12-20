@@ -54,6 +54,10 @@ public class LogPanelTests
 	[DataRow("Its delay is now at least 180\u00a0ms.", "Its delay is now at least 180 ms.")]
 	public void LeavesOutAddressesAndLinks(string text, string noted) => Assert.AreEqual(noted, LogPanel.Clean(text));
 
+	/// <summary>The program’s own version looks like an address, but the log starts with it.</summary>
+	[TestMethod]
+	public void KeepsTheProgramsVersion() => Assert.AreEqual(LogFiles.Heading, LogPanel.Clean(LogFiles.Heading));
+
 	[TestMethod]
 	public void LeavesOutTheAccountsFolder()
 	{

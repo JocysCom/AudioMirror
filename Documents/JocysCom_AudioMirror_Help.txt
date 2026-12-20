@@ -5,7 +5,7 @@ https://www.jocys.com/AudioMirror
 <table style="width: 100%;">
 	<tbody>
 		<tr>
-			<th style="padding: 1px 0 0 12px;">Jocys.com Audio Mirror • 2026-12-20</th>
+			<th style="padding: 1px 0 0 12px;">Jocys.com Audio Mirror 1.0.0.0 • 2026-12-20</th>
 			<th style="width: 1%; padding: 6px;"><a class="Button_Download" href="https://github.com/JocysCom/AudioMirror/releases/" style="width: 132px;" target="_blank">&nbsp;</a></th>
 		</tr>
 	</tbody>

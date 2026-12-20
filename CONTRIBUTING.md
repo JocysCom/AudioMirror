@@ -21,8 +21,18 @@ The program is then `AudioMirror\bin\Release\net48\AudioMirror.exe`. Exit it bef
 again, it shows the window of the one that runs. While it runs, its source is Windows’ default device, and once it is closed, Windows
 has its own one back.
 
+## Versions and releases
+
+A version is `Major.Minor.Patch.0`: its fourth number is always 0. Each release raises the minor number and starts the patch number at
+0 again, and each line about it in `Documents\ChangeLog.txt` raises the patch number by one. Change both places together: `Version` in
+`AudioMirror.csproj`, and the heading at the top of the change log. The window’s title shows the version and the build date.
+
+A line of the change log says in a few words what changed for the user. It begins with one of these words, and the lines stand in the
+order of the words: Fixed, Removed, Changed, Added, Known.
+
 For a release, `Documents\App_1_Sign_and_Zip.ps1` signs the program and packs `Documents\Files\JocysCom-AudioMirror.zip`. It needs
-Jocys.com’s signing certificate.
+Jocys.com’s signing certificate. On GitHub the release’s tag has the patch number 0, such as 1.1.0.0, and its title the whole version,
+such as “Jocys.com Audio Mirror 1.1.3.0”.
 
 ## Words the code uses
 

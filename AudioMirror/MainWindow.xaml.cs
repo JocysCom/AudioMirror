@@ -496,12 +496,12 @@ public partial class MainWindow : Window
 
 	#region Window
 
-	/// <summary>The program’s name and build time, which tell one copy of it from another.</summary>
-	internal static string AppTitle { get; } = $"Jocys.com Audio Mirror {GetBuildTime()}";
+	/// <summary>The program’s name, version and build date, which tell one copy of it from another.</summary>
+	internal static string AppTitle { get; } = $"Jocys.com Audio Mirror {typeof(MainWindow).Assembly.GetName().Version} • {GetBuildDate()}";
 
-	private static string GetBuildTime()
+	private static string GetBuildDate()
 		=> typeof(MainWindow).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-			.FirstOrDefault(a => a.Key == "BuildTime")?.Value ?? "";
+			.FirstOrDefault(a => a.Key == "BuildDate")?.Value ?? "";
 
 	/// <summary>The least width in the markup of each of the list’s columns, and the window’s least size there.</summary>
 	private Dictionary<DataGridColumn, double>? _leastWidths;

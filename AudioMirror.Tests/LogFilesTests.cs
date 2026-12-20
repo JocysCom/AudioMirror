@@ -138,7 +138,7 @@ public class LogFilesTests
 		StringAssert.Matches(name, new(@"^AudioMirror_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_Crash\.txt$"));
 		var lines = Read(name).Split(new[] { "\r\n" }, StringSplitOptions.None);
 		Assert.AreEqual(LogFiles.Heading, lines[0]);
-		StringAssert.Matches(lines[0], new(@"^Jocys\.com Audio Mirror \d{4}-\d\d-\d\d \d\d:\d\d, Microsoft Windows 10\.0\.\d+"),
+		StringAssert.Matches(lines[0], new(@"^Jocys\.com Audio Mirror \d+\.\d+\.\d+\.0 • \d{4}-\d\d-\d\d, Microsoft Windows 10\.0\.\d+"),
 			"Which copy of the program it was, and on which Windows.");
 		StringAssert.Matches(lines[1], new(@"^The log up to a crash at \d{4}-\d\d-\d\d \d\d:\d\d:\d\d, and the error at its end\.$"));
 		Assert.AreEqual("|2026-12-14 23:59:58  before", $"{lines[2]}|{lines[3]}");

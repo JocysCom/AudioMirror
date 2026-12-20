@@ -16,6 +16,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>JocysCom.AudioMirror</RootNamespace>
     <AssemblyName>AudioMirror</AssemblyName>
+    <!-- Raised together with Documents\ChangeLog.txt: CONTRIBUTING.md says how. -->
+    <Version>1.0.0.0</Version>
     <Company>Jocys.com</Company>
     <Product>Jocys.com Audio Mirror</Product>
     <AssemblyTitle>Jocys.com Audio Mirror</AssemblyTitle>
@@ -25,9 +27,9 @@
     <ApplicationIcon>App.ico</ApplicationIcon>
   </PropertyGroup>
 
-  <!-- The build time, shown after the window title as yyyy-MM-dd HH:mm, so a copy can be told from an older one. -->
+  <!-- The build date, shown in the window’s title after the version. -->
   <ItemGroup>
-    <AssemblyMetadata Include="BuildTime" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm'))" />
+    <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd'))" />
     <InternalsVisibleTo Include="AudioMirror.Tests" />
     <InternalsVisibleTo Include="AudioMirror.WindowTests" />
   </ItemGroup>

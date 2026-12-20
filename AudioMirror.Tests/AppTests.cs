@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace JocysCom.AudioMirror.Tests;
@@ -9,6 +10,19 @@ namespace JocysCom.AudioMirror.Tests;
 [TestClass]
 public class AppTests
 {
+	/// <summary>
+	/// The window’s title names the version and the build date, and the change log starts with that version: both are raised
+	/// together.
+	/// </summary>
+	[TestMethod]
+	public void TheTitleAndTheChangeLogNameTheSameVersion()
+	{
+		var title = Regex.Match(MainWindow.AppTitle, @"^Jocys\.com Audio Mirror (\d+\.\d+\.\d+\.0) • \d{4}-\d\d-\d\d$");
+		Assert.IsTrue(title.Success, MainWindow.AppTitle);
+		var changes = File.ReadAllText(Path.Combine(TestApp.Folder, "Documents", "ChangeLog.txt"));
+		StringAssert.StartsWith(changes, $"## [{title.Groups[1].Value}] - ");
+	}
+
 	/// <summary>
 	/// Windows’ DLLs are loaded from Windows’ own folder alone: one with the same name beside the program, as another download may
 	/// be, is never run.

@@ -4,10 +4,11 @@ Audio Mirror plays the sound of a Windows PC on several devices at once, each in
 headphones of the PC, and on phones, tablets and other computers, which need only a browser. It is made for a silent home cinema,
 where a few people watch one film together, each with their own headphones.
 
-**[Download and help](https://www.jocys.com/AudioMirror)**
+**[Download](https://github.com/JocysCom/AudioMirror/releases/latest/download/JocysCom-AudioMirror.zip) • [Help](https://www.jocys.com/AudioMirror)**
 
 <p align="center">
-	<img src="_Resources/JocysCom_AudioMirror_Diagram.svg" width="720" alt="An example: the picture waits 725 ms for the sound. Audio Mirror sends the sound to Bluetooth headphones 600 ms later, to wired headphones 700 ms later and to a phone at once, so that everyone hears it at the same moment.">
+	<!-- Without the picture tag GitHub makes the picture a link. -->
+	<picture><img src="_Resources/JocysCom_AudioMirror_Diagram.svg" width="720" alt="An example: the picture waits 725 ms for the sound. Audio Mirror sends the sound to Bluetooth headphones 600 ms later, to wired headphones 700 ms later and to a phone at once, so that everyone hears it at the same moment."></picture>
 </p>
 
 ## What it does

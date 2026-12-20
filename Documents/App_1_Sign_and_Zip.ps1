@@ -493,7 +493,8 @@ while ($true) {
         Write-Host "  Unknown choice."
         continue
     }
-    $selected = Select-Targets
+    # Windows PowerShell gives a single object no Count, so that one file would be taken for none.
+    $selected = @(Select-Targets)
     if ($selected.Count -gt 0) {
         Invoke-Action $name $selected
     }
